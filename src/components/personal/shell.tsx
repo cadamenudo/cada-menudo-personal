@@ -27,7 +27,10 @@ export function PersonalShell({ children }: { children: ReactNode }) {
   const location = useRouterState({ select: (s) => s.location.pathname });
   // Categorías y Presupuesto viven dentro de Más, así que Más queda marcado mientras se consulta.
   const path =
-    location === "/categorias" || location === "/presupuesto" || location === "/analisis"
+    location === "/categorias" ||
+    location === "/presupuesto" ||
+    location === "/analisis" ||
+    location === "/familia"
       ? "/mas"
       : location;
   // En computadora Análisis tiene su propia entrada; en móvil se llega desde Inicio y Más.
@@ -99,7 +102,9 @@ export function PersonalShell({ children }: { children: ReactNode }) {
                 ? "Categorías"
                 : location === "/presupuesto"
                   ? "Presupuesto"
-                  : (sideItems.find((i) => i.to === sidePath)?.label ?? "Personal")}
+                  : location === "/familia"
+                    ? "Mi familia"
+                    : (sideItems.find((i) => i.to === sidePath)?.label ?? "Personal")}
             </strong>
           </span>
           <Link to="/" className="mobile-brand" aria-label="Cada Menudo Personal · Inicio">

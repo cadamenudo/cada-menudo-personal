@@ -18,6 +18,7 @@ import { budgetRows } from "@/components/personal/budgets";
 import { availableCategories, type Kind } from "@/components/personal/categories";
 import { parseDictation, receiptProblem } from "@/components/personal/dictation";
 import { frequentSubs } from "@/components/personal/movements";
+import { ME, personFromText, personName, SHARED } from "@/components/personal/people";
 type Listener = {
   lang: string;
   onresult: ((e: unknown) => void) | null;
@@ -37,7 +38,10 @@ export const Route = createFileRoute("/registrar")({
   component: Register,
 });
 function Register() {
-  const { add, categories, movements, budgets } = useDemo();
+  const { add, categories, movements, budgets, people } = useDemo();
+  const [person, setPerson] = useState(ME);
+  // Si la persona elegida se quitó de la familia, vuelve al titular.
+  const owner = person === SHARED || people.some((p) => p.id === person) ? person : ME;
   const [type, setType] = useState<Kind>("gasto");
   const [amount, setAmount] = useState("");
   const [name, setName] = useState("");
@@ -107,12 +111,14 @@ function Register() {
     setAmount(result.amount ? String(result.amount) : "");
     setName(result.name);
     setChosen(result.subId ?? "");
+    setPerson(personFromText(phrase, people));
     setCat(categories.find((c) => c.subs.some((sub) => sub.id === result.subId))?.id ?? "");
     setHint("Rellenamos los datos con lo que dijiste. Revísalos antes de guardar.");
     setDictating(false);
   };
   const restart = () => {
     setDone(false);
+    setPerson(ME);
     setAmount("");
     setName("");
     setPhrase("");
@@ -159,6 +165,7 @@ function Register() {
                   category: choice.category,
                   subcategory: choice.subcategory,
                   type,
+                  person: owner,
                   ...(receipt ? { receipt } : {}),
                 });
                 setDone(true);
@@ -284,6 +291,22 @@ function Register() {
                   </button>
                 ))}
               </div>
+              <div className="person-field">
+                <span className="receipt-title">¿A quién corresponde?</span>
+                <div className="chip-list person-chips" role="group" aria-label="Persona">
+                  {[...people, { id: SHARED, name: "Compartido" }].map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-pressed={p.id === owner}
+                      className={p.id === owner ? "selected" : ""}
+                      onClick={() => setPerson(p.id)}
+                    >
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
             <div className="register-col">
               <div className="category-field">
@@ -336,7 +359,8 @@ function Register() {
                       ))}
                     </div>
                     <small>
-                      Se guardará en «{choice.category} › {choice.subcategory}».{" "}
+                      Se guardará en «{choice.category} › {choice.subcategory}»
+                      {owner === ME ? "" : ` · ${personName(people, owner)}`}.{" "}
                       <Link to="/categorias" search={{ tipo: type }} className="text-link">
                         Administrar mis categorías
                       </Link>

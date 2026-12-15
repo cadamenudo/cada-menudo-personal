@@ -5,6 +5,8 @@ import { PeriodPicker } from "@/components/personal/period";
 import { money, pageHead, useDemo } from "@/components/personal/demo";
 import { kindLabel, kinds, type Kind } from "@/components/personal/categories";
 import { breakdown } from "@/components/personal/analysis";
+import { PersonFilter } from "@/components/personal/person";
+import { forPerson, personFilter } from "@/components/personal/people";
 import {
   addMonths,
   byMonth,
@@ -37,8 +39,10 @@ const ofWhat: Record<Kind, string> = {
   ahorro: "tu ahorro",
 };
 function Analysis() {
-  const { movements } = useDemo();
+  const { movements: everything, people } = useDemo();
   const search = Route.useSearch();
+  const who = personFilter(search.persona, people);
+  const movements = forPerson(everything, who);
   const navigate = Route.useNavigate();
   const period = resolvePeriod(search);
   const kind: Kind = kinds.find((k) => k === search.tipo) ?? "gasto";
@@ -100,6 +104,13 @@ function Analysis() {
           }
         />
       </div>
+      <PersonFilter
+        people={people}
+        value={who}
+        onChange={(persona) =>
+          void navigate({ search: { tipo: kind, ...(cat ? { cat } : {}), persona } })
+        }
+      />
       {top ? (
         <>
           <div className="insight-strip analysis-insight">
@@ -246,7 +257,8 @@ function Analysis() {
       ) : (
         <section className="panel">
           <div className="empty-state">
-            No hay {kindLabel[kind].toLowerCase()} en este periodo. Prueba con otro periodo.
+            No hay {kindLabel[kind].toLowerCase()} en este periodo. Prueba con otro periodo u otra
+            persona.
           </div>
         </section>
       )}

@@ -77,11 +77,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
-const periodKeys = ["periodo", "mes", "desde", "hasta"] as const;
+// El periodo y la persona elegidos viajan en la dirección.
+const periodKeys = ["periodo", "mes", "desde", "hasta", "persona"] as const;
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // El periodo elegido viaja en la dirección y se conserva al cambiar de pantalla.
-  validateSearch: (s: Record<string, unknown>): PeriodSearch => {
-    const period: PeriodSearch = {};
+  validateSearch: (s: Record<string, unknown>): PeriodSearch & { persona?: string } => {
+    const period: PeriodSearch & { persona?: string } = {};
     for (const key of periodKeys) {
       const value = s[key];
       if (typeof value === "string") period[key] = value;

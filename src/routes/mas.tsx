@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
   ChartPie,
   ChartColumn,
+  Users,
   Tags,
   CalendarDays,
   CircleHelp,
@@ -61,6 +62,16 @@ function More() {
           <div>
             <h2>Categorías</h2>
             <p>Enciende las que usas, añade las tuyas y programa pagos recurrentes.</p>
+          </div>
+          <ChevronRight size={20} />
+        </Link>
+        <Link to="/familia" className="panel more-option">
+          <span className="movement-icon">
+            <Users size={24} />
+          </span>
+          <div>
+            <h2>Mi familia</h2>
+            <p>Añade a tu pareja o tus hijos y mira lo de cada quien.</p>
           </div>
           <ChevronRight size={20} />
         </Link>

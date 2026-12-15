@@ -34,6 +34,15 @@ import { groupByCategory } from "@/components/personal/movements";
 import { PeriodPicker } from "@/components/personal/period";
 import { TODAY, formatDate, inRange, resolvePeriod } from "@/components/personal/periods";
 import { deliverFile, movementsWorkbook } from "@/components/personal/export";
+import { PersonFilter } from "@/components/personal/person";
+import {
+  forPerson,
+  ME,
+  personFilter,
+  personName,
+  SHARED,
+  type Person,
+} from "@/components/personal/people";
 export const Route = createFileRoute("/movimientos")({
   validateSearch: (s: Record<string, unknown>): { q?: string; tipo?: string } => ({
     ...(typeof s["q"] === "string" ? { q: s["q"] } : {}),
@@ -47,12 +56,14 @@ const fileName = "cada-menudo-movimientos.xlsx";
 type Action = "editar" | "programar" | "borrar";
 function MovementItem({
   m,
+  people,
   action,
   onAction,
   onSave,
   onRemove,
 }: {
   m: Movement;
+  people: Person[];
   action: Action | null;
   onAction: (action: Action | null) => void;
   onSave: (changes: MovementEdit) => void;
@@ -61,11 +72,13 @@ function MovementItem({
   const [name, setName] = useState(m.name);
   const [amount, setAmount] = useState(String(m.amount));
   const [date, setDate] = useState(m.date);
+  const [person, setPerson] = useState(m.person);
   const [recurrence, setRecurrence] = useState<Recurrence>(m.recurrence ?? "");
   const toggle = (next: Action) => {
     setName(m.name);
     setAmount(String(m.amount));
     setDate(m.date);
+    setPerson(m.person);
     setRecurrence(m.recurrence ?? "");
     onAction(action === next ? null : next);
   };
@@ -82,6 +95,9 @@ function MovementItem({
           <strong>{m.name}</strong>
           <span>
             {m.subcategory} · {formatDate(m.date)}
+            {m.person !== ME ? (
+              <span className="person-pill">{personName(people, m.person)}</span>
+            ) : null}
             {m.recurrence ? (
               <span className="recurrence-pill">{recurrenceLabel[m.recurrence]}</span>
             ) : null}
@@ -126,7 +142,7 @@ function MovementItem({
       {action === "editar" && (
         <form
           className="row-form"
-          onSubmit={(e) => submit(e, { name: name.trim(), amount: Number(amount), date })}
+          onSubmit={(e) => submit(e, { name: name.trim(), amount: Number(amount), date, person })}
         >
           <label className="form-label">
             Descripción
@@ -139,6 +155,17 @@ function MovementItem({
           <label className="form-label">
             Fecha
             <input type="date" max={TODAY} value={date} onChange={(e) => setDate(e.target.value)} />
+          </label>
+          <label className="form-label">
+            ¿A quién corresponde?
+            <select value={person} onChange={(e) => setPerson(e.target.value)}>
+              {people.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+              <option value={SHARED}>Compartido</option>
+            </select>
           </label>
           <div className="row-form-actions">
             <button type="submit" className="button primary" disabled={!canSave}>
@@ -198,13 +225,14 @@ function MovementItem({
   );
 }
 function Movements() {
-  const { movements, update, remove } = useDemo();
+  const { movements, update, remove, people } = useDemo();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const period = resolvePeriod(search);
+  const who = personFilter(search.persona, people);
   const rows = useMemo(
     () =>
-      movements.filter(
+      forPerson(movements, who).filter(
         (m) =>
           inRange(m.date, period) &&
           (!search.tipo || m.type === search.tipo) &&
@@ -212,7 +240,7 @@ function Movements() {
             .toLowerCase()
             .includes((search.q ?? "").toLowerCase()),
       ),
-    [movements, search.tipo, search.q, period.from, period.to],
+    [movements, who, search.tipo, search.q, period.from, period.to],
   );
   const groups = useMemo(() => groupByCategory(rows), [rows]);
   const [open, setOpen] = useState<string[]>([]);
@@ -226,14 +254,14 @@ function Movements() {
     let current = true;
     setFile(null);
     if (rows.length > 0)
-      movementsWorkbook(rows).then(
+      movementsWorkbook(rows, people).then(
         (blob) => current && setFile(blob),
         () => {},
       );
     return () => {
       current = false;
     };
-  }, [rows]);
+  }, [rows, people]);
   return (
     <>
       <PageHeading
@@ -248,6 +276,11 @@ function Movements() {
           onChange={(next) => void navigate({ search: { ...search, ...next } })}
         />
       </div>
+      <PersonFilter
+        people={people}
+        value={who}
+        onChange={(persona) => void navigate({ search: { ...search, persona } })}
+      />
       <section className="panel">
         <div className="list-toolbar">
           <div className="filter-tabs">
@@ -336,6 +369,7 @@ function Movements() {
                       <MovementItem
                         key={m.id}
                         m={m}
+                        people={people}
                         action={active?.id === m.id ? active.action : null}
                         onAction={(action) => setActive(action ? { id: m.id, action } : null)}
                         onSave={(changes) => update(m.id, changes)}
@@ -355,7 +389,7 @@ function Movements() {
           <div className="empty-state">
             <Wallet size={30} />
             <h3>No hay movimientos que mostrar</h3>
-            <p>Prueba con otro periodo, otro nombre o cambia el filtro.</p>
+            <p>Prueba con otro periodo, otra persona, otro nombre o cambia el filtro.</p>
           </div>
         )}
         <div className="list-total">

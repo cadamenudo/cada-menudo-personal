@@ -9,4 +9,7 @@
 - [x] Registrar por dictado, cámara, galería o manual, con recibo adjunto.
 - [ ] Leer el recibo automáticamente y guardar recibos de forma permanente (necesita pasar de propuesta a versión con datos reales).
 - [x] Presupuesto simple: límite mensual por categoría, sugerencia, aviso en Inicio y al registrar.
+- [x] Personas (etapas 1 y 2): perfiles en «Mi familia», «¿A quién corresponde?» al registrar y filtro por persona en Inicio, Movimientos, Análisis y Excel.
+- [ ] Personas (etapa 3): invitaciones con acceso propio y permisos (necesita cuentas reales).
+- [ ] Personas (etapa 4): hijos con mesadas y metas supervisadas.
 - [x] Análisis: dona por categoría y subcategoría, evolución mes a mes, por periodo.

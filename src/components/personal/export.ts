@@ -1,11 +1,12 @@
 import { kindSingular } from "./categories";
 import type { Movement } from "./demo";
 import { formatDate } from "./periods";
+import { personName, type Person } from "./people";
 
 /** Crea el archivo de Excel con los movimientos indicados. Solo en el navegador. */
-export async function movementsWorkbook(rows: Movement[]) {
+export async function movementsWorkbook(rows: Movement[], people: Person[]) {
   const { default: writeXlsxFile } = await import("write-excel-file/browser");
-  const header = ["Fecha", "Tipo", "Categoría", "Subcategoría", "Descripción", "Importe (USD)"].map(
+  const header = ["Fecha", "Tipo", "Categoría", "Subcategoría", "Descripción", "Persona", "Importe (USD)"].map(
     (value) => ({ value, fontWeight: "bold" as const }),
   );
   const data = rows.map((m) => [
@@ -14,6 +15,7 @@ export async function movementsWorkbook(rows: Movement[]) {
     { value: m.category },
     { value: m.subcategory },
     { value: m.name },
+    { value: personName(people, m.person) },
     { value: m.amount, format: "#,##0.00" },
   ]);
   return writeXlsxFile([header, ...data], {
@@ -24,6 +26,7 @@ export async function movementsWorkbook(rows: Movement[]) {
       { width: 24 },
       { width: 26 },
       { width: 34 },
+      { width: 16 },
       { width: 16 },
     ],
   }).toBlob();

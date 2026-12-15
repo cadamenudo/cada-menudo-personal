@@ -9,6 +9,7 @@ import {
 } from "./categories";
 import { MONTHS, TODAY } from "./periods";
 import { initialBudgets, type Budgets } from "./budgets";
+import { initialPeople, ME, SHARED, type Person, type Relation } from "./people";
 export type Movement = {
   id: number;
   name: string;
@@ -18,12 +19,14 @@ export type Movement = {
   type: Kind;
   /** Fecha en formato AAAA-MM-DD. */
   date: string;
+  /** A quién corresponde: una persona de la familia o «compartido». */
+  person: string;
   /** Frecuencia con la que la persona programó que se repita. */
   recurrence?: Recurrence;
   /** Recibo adjunto; en la propuesta solo vive en la memoria del navegador. */
   receipt?: { name: string; url: string };
 };
-export type MovementEdit = Partial<Pick<Movement, "name" | "amount" | "date" | "recurrence">>;
+export type MovementEdit = Partial<Pick<Movement, "name" | "amount" | "date" | "recurrence" | "person">>;
 // Datos de ejemplo de todo 2026, hasta el día de «hoy» de la propuesta.
 const round = (n: number) => Math.round(n * 100) / 100;
 const yearOfExamples = (): Movement[] => {
@@ -38,8 +41,10 @@ const yearOfExamples = (): Movement[] => {
       category: string,
       subcategory: string,
       amount: number,
+      person: string = SHARED,
     ) =>
       rows.push({
+        person,
         name,
         category,
         subcategory,
@@ -49,20 +54,20 @@ const yearOfExamples = (): Movement[] => {
       });
     row(1, "gasto", "Alquiler", "Casa", "Hipoteca / Alquiler", 900);
     row(3, "gasto", "Compra del supermercado", "Alimentación", "Supermercado", 82 * vary);
-    row(5, "ahorro", "Fondo de tranquilidad", "Emergencia", "Fondo corto plazo", m < 7 ? 200 : 350);
+    row(5, "ahorro", "Fondo de tranquilidad", "Emergencia", "Fondo corto plazo", m < 7 ? 200 : 350, ME);
     row(8, "gasto", "Factura de electricidad", "Casa", "Servicios básicos", 62 * vary);
     if (m % 3 === 0)
-      row(8, "ingreso", "Comisión del trimestre", "Pago por trabajo", "Comisión", 400);
+      row(8, "ingreso", "Comisión del trimestre", "Pago por trabajo", "Comisión", 400, "pareja");
     row(10, "ahorro", "Aporte para vacaciones", "Meta específica", "Vacaciones", 100);
-    row(12, "gasto", "Gasolina", "Transportación", "Gasolina", 38 * vary);
+    row(12, "gasto", "Gasolina", "Transportación", "Gasolina", 38 * vary, ME);
     row(12, "gasto", "Internet de casa", "Telecomunicaciones", "Internet", 45);
-    row(13, "ingreso", `Salario de ${mes}`, "Pago por trabajo", "Salario", 2800);
-    row(14, "gasto", "Café con amigos", "Alimentación", "Comidas fuera", 12.5 * vary);
+    row(13, "ingreso", `Salario de ${mes}`, "Pago por trabajo", "Salario", 2800, ME);
+    row(14, "gasto", "Café con amigos", "Alimentación", "Comidas fuera", 12.5 * vary, ME);
     row(15, "gasto", "Compra del supermercado", "Alimentación", "Supermercado", 86.4 * vary);
     row(20, "gasto", "Streaming", "Entretenimiento", "Streaming", 15);
-    row(22, "gasto", "Seguro del auto", "Seguros", "Auto", 110);
-    row(25, "gasto", "Plan de teléfono", "Telecomunicaciones", "Teléfono", 40);
-    row(27, "gasto", "Salida al cine", "Entretenimiento", "Cine", 24 * vary);
+    row(22, "gasto", "Seguro del auto", "Seguros", "Auto", 110, ME);
+    row(9, "gasto", "Plan de teléfono", "Telecomunicaciones", "Teléfono", 40, "pareja");
+    row(6, "gasto", "Salida al cine", "Entretenimiento", "Cine", 24 * vary, "hijo");
   }
   return rows
     .filter((r) => r.date <= TODAY)
@@ -93,6 +98,10 @@ type Demo = {
   budgets: Budgets;
   /** Pone o cambia el límite mensual de una categoría; con null lo quita. */
   setBudget: (category: string, limit: number | null) => void;
+  people: Person[];
+  addPerson: (name: string, relation: Relation) => void;
+  /** Quita a la persona; sus movimientos pasan a «compartido». */
+  removePerson: (id: string) => void;
 };
 const DemoContext = createContext<Demo>({
   movements: initialMovements,
@@ -108,11 +117,15 @@ const DemoContext = createContext<Demo>({
   removeSub: () => {},
   budgets: initialBudgets,
   setBudget: () => {},
+  people: initialPeople,
+  addPerson: () => {},
+  removePerson: () => {},
 });
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [movements, setMovements] = useState(initialMovements);
   const [categories, setCategories] = useState(initialCategories);
   const [budgets, setBudgets] = useState(initialBudgets);
+  const [people, setPeople] = useState(initialPeople);
   return (
     <DemoContext.Provider
       value={{
@@ -159,6 +172,14 @@ export function DemoProvider({ children }: { children: ReactNode }) {
             const { [category]: _old, ...rest } = prev;
             return limit === null ? rest : { ...rest, [category]: limit };
           }),
+        people,
+        addPerson: (name, relation) =>
+          setPeople((prev) => [...prev, { id: `persona/${Date.now()}`, name, relation }]),
+        removePerson: (id) => {
+          if (id === ME) return;
+          setPeople((prev) => prev.filter((p) => p.id !== id));
+          setMovements((prev) => prev.map((m) => (m.person === id ? { ...m, person: SHARED } : m)));
+        },
       }}
     >
       {children}

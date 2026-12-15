@@ -29,12 +29,14 @@ import {
 } from "@/components/personal/periods";
 import { available, money, pageHead, useDemo, type Movement } from "@/components/personal/demo";
 import { budgetRows } from "@/components/personal/budgets";
+import { PersonFilter } from "@/components/personal/person";
+import { forPerson, ME, personFilter, personName, type Person } from "@/components/personal/people";
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead("Inicio", "Tu dinero más claro. Revisa tus movimientos y avanza hacia tus metas."),
   component: Home,
 });
-function MovementRows({ movements }: { movements: Movement[] }) {
+function MovementRows({ movements, people }: { movements: Movement[]; people: Person[] }) {
   const icons = [ShoppingBasket, Coffee, Briefcase, Wifi, Car];
   return (
     <div className="movement-list">
@@ -51,6 +53,12 @@ function MovementRows({ movements }: { movements: Movement[] }) {
               <strong>{m.name}</strong>
               <span>
                 {m.subcategory} <span className="separator">·</span> {formatDay(m.date)}
+                {m.person !== ME && (
+                  <>
+                    {" "}
+                    <span className="separator">·</span> {personName(people, m.person)}
+                  </>
+                )}
               </span>
             </div>
             <strong className={`movement-amount ${m.type === "ingreso" ? "positive" : ""}`}>
@@ -64,17 +72,20 @@ function MovementRows({ movements }: { movements: Movement[] }) {
   );
 }
 function Home() {
-  const { movements, budgets } = useDemo();
+  const { movements, budgets, people } = useDemo();
   // El presupuesto siempre es del mes en curso; se muestra la categoría más cerca de su límite.
   const tightest = budgetRows(movements, budgets)[0];
-  const period = resolvePeriod(Route.useSearch());
+  const search = Route.useSearch();
+  const period = resolvePeriod(search);
   const navigate = Route.useNavigate();
-  const rows = movements.filter((m) => inRange(m.date, period));
+  const who = personFilter(search.persona, people);
+  const mine = forPerson(movements, who);
+  const rows = mine.filter((m) => inRange(m.date, period));
   const { ingreso: income, gasto: expenses, ahorro: savings } = totals(rows);
   const several = period.months > 1;
   const average = (n: number) => `Unos ${money(n / period.months)} al mes`;
   const before = period.previous
-    ? totals(movements.filter((m) => period.previous && inRange(m.date, period.previous))).gasto
+    ? totals(mine.filter((m) => period.previous && inRange(m.date, period.previous))).gasto
     : 0;
   const change = before > 0 ? Math.round(((expenses - before) / before) * 100) : null;
   const balanceLabel =
@@ -94,6 +105,11 @@ function Home() {
         <span className="section-label">{several ? "Así va tu periodo" : "Así va tu mes"}</span>
         <PeriodPicker period={period} onChange={(next) => void navigate({ search: next })} />
       </div>
+      <PersonFilter
+        people={people}
+        value={who}
+        onChange={(persona) => void navigate({ search: { persona } })}
+      />
       <section className="summary-grid" aria-label="Resumen del periodo">
         <div className="balance-card">
           <div className="balance-top">
@@ -102,7 +118,10 @@ function Home() {
           </div>
           <div className="balance-value">{money(available(income, expenses, savings))}</div>
           <div className="balance-note">
-            <span className="balance-check">✓</span> Tus ingresos menos tus gastos y tu ahorro
+            <span className="balance-check">✓</span>{" "}
+            {who === null
+              ? "Tus ingresos menos tus gastos y tu ahorro"
+              : `Solo lo de ${personName(people, who)}: ingresos menos gastos y ahorro`}
           </div>
           <div className="balance-decoration" />
         </div>
@@ -176,7 +195,7 @@ function Home() {
               <SectionLink to="/movimientos">Ver todos</SectionLink>
             </div>
             {rows.length > 0 ? (
-              <MovementRows movements={rows.slice(0, 5)} />
+              <MovementRows movements={rows.slice(0, 5)} people={people} />
             ) : (
               <div className="empty-state">No hay movimientos en este periodo.</div>
             )}

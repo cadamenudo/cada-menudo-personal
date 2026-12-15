@@ -40,7 +40,7 @@ export function PersonalShell({ children }: { children: ReactNode }) {
     { to: "/analisis" as const, label: "Análisis", icon: ChartPie },
     ...items.slice(3),
   ];
-  const [panel, setPanel] = useState<"" | "notice" | "account" | "exit">("");
+  const [panel, setPanel] = useState<"" | "notice" | "account" | "exit" | "space">("");
   const toggle = (name: "notice" | "account" | "exit") => setPanel(panel === name ? "" : name);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -59,8 +59,13 @@ export function PersonalShell({ children }: { children: ReactNode }) {
         <label className="space-picker">
           Espacio activo
           <span className="space-select">
-            <select defaultValue="personal">
+            {/* Con la misma membresía se pasa de Personal a Business; aquí solo se avisa. */}
+            <select
+              value="personal"
+              onChange={(e) => setPanel(e.target.value === "business" ? "space" : "")}
+            >
               <option value="personal">Mi espacio personal</option>
+              <option value="business">Cada Menudo Business</option>
             </select>
             <ChevronDown size={17} />
           </span>
@@ -148,7 +153,7 @@ export function PersonalShell({ children }: { children: ReactNode }) {
             </Link>
           </div>
         )}
-        {(panel === "notice" || panel === "exit") && (
+        {(panel === "notice" || panel === "exit" || panel === "space") && (
           <div className="notification-panel" role="status">
             <button aria-label="Cerrar aviso" className="icon-button" onClick={() => setPanel("")}>
               <X size={17} />
@@ -158,6 +163,12 @@ export function PersonalShell({ children }: { children: ReactNode }) {
                 <strong>Todo a su tiempo</strong>
                 <p>Tu próximo pago de internet es el 20 de diciembre.</p>
                 <small>Recordatorio de ejemplo</small>
+              </>
+            ) : panel === "space" ? (
+              <>
+                <strong>Aquí pasarías a Cada Menudo Business</strong>
+                <p>Con la misma membresía cambias entre tu espacio personal y tu negocio.</p>
+                <small>Vista de ejemplo</small>
               </>
             ) : (
               <>

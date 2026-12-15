@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight, Sparkles } from "lucide-react";
+import { useState } from "react";
 import { PageHeading } from "@/components/personal/shell";
 import { PeriodPicker } from "@/components/personal/period";
 import { money, pageHead, useDemo } from "@/components/personal/demo";
 import { kindLabel, kinds, type Kind } from "@/components/personal/categories";
-import { breakdown } from "@/components/personal/analysis";
+import { breakdown, monthlyShare } from "@/components/personal/analysis";
 import { PersonFilter } from "@/components/personal/person";
 import { forPerson, personFilter } from "@/components/personal/people";
 import {
@@ -12,6 +13,7 @@ import {
   byMonth,
   FIRST_MONTH,
   inRange,
+  monthName,
   resolvePeriod,
 } from "@/components/personal/periods";
 export const Route = createFileRoute("/analisis")({
@@ -76,6 +78,20 @@ function Analysis() {
     : 0;
   const change = before > 0 ? Math.round(((total - before) / before) * 100) : null;
   const what = cat ?? kindLabel[kind].toLowerCase();
+  const scope = JSON.stringify([kind, cat, who, period.from, period.to]);
+  const [selection, setSelection] = useState<{
+    scope: string;
+    chart: "donut" | "month";
+    name: string;
+  } | null>(null);
+  const active = selection?.scope === scope ? selection : null;
+  const selectedSlice =
+    active?.chart === "donut" ? slices.find((s) => s.name === active.name) : undefined;
+  const selectedMonth =
+    active?.chart === "month" ? months.find((m) => m.month === active.name) : undefined;
+  const monthlyTotal = months.reduce((sum, m) => sum + m[kind], 0);
+  const select = (chart: "donut" | "month", name: string) => setSelection({ scope, chart, name });
+  const clear = () => setSelection(null);
   let offset = 0;
   return (
     <>
@@ -153,8 +169,13 @@ function Analysis() {
               )}
             </div>
             <div className="analysis-grid">
-              <div className="donut">
-                <svg viewBox="0 0 120 120" role="img" aria-label={`Reparto de ${what}`}>
+              <div
+                className="donut"
+                onPointerLeave={(e) => {
+                  if (e.pointerType === "mouse") clear();
+                }}
+              >
+                <svg viewBox="0 0 120 120" role="group" aria-label={`Reparto de ${what}`}>
                   <g transform="rotate(-90 60 60)">
                     {slices.map((s, i) => {
                       const length = Math.max(0, s.share * C - (slices.length > 1 ? 1.5 : 0));
@@ -171,14 +192,45 @@ function Analysis() {
                           strokeWidth="17"
                           strokeDasharray={`${length} ${C}`}
                           strokeDashoffset={-dash}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`Detalle de ${s.name}: ${money(s.total)}, ${percent(s.share)}`}
+                          aria-describedby={
+                            selectedSlice?.name === s.name ? "donut-detail" : undefined
+                          }
+                          aria-pressed={selectedSlice?.name === s.name}
+                          onPointerEnter={(e) => {
+                            if (e.pointerType === "mouse") select("donut", s.name);
+                          }}
+                          onFocus={() => select("donut", s.name)}
+                          onBlur={clear}
+                          onClick={() => select("donut", s.name)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              select("donut", s.name);
+                            }
+                            if (e.key === "Escape") clear();
+                          }}
                         />
                       );
                     })}
                   </g>
                 </svg>
                 <div className="donut-center">
-                  <span>Total</span>
-                  <strong>{wholeMoney(total)}</strong>
+                  {selectedSlice ? (
+                    <div id="donut-detail" role="tooltip" className="donut-detail">
+                      <span>{selectedSlice.name}</span>
+                      <strong>{money(selectedSlice.total)}</strong>
+                      <b>{percent(selectedSlice.share)}</b>
+                      <small>de {cat ?? ofWhat[kind]}</small>
+                    </div>
+                  ) : (
+                    <>
+                      <span>Total</span>
+                      <strong>{wholeMoney(total)}</strong>
+                    </>
+                  )}
                 </div>
               </div>
               <ul className="slice-list">
@@ -231,7 +283,10 @@ function Analysis() {
             <div className="panel-heading">
               <div>
                 <h2>{cat ?? kindLabel[kind]}, mes a mes</h2>
-                <p>{single ? "Los últimos meses, para comparar." : "En el periodo elegido."}</p>
+                <p>
+                  {single ? "Los últimos meses, para comparar." : "En el periodo elegido."} Pasa el
+                  cursor o toca una barra para ver el detalle.
+                </p>
               </div>
             </div>
             <ul
@@ -239,20 +294,50 @@ function Analysis() {
               style={{ gridTemplateColumns: `repeat(${months.length}, 1fr)` }}
             >
               {months.map((m) => (
-                <li
-                  key={m.month}
-                  aria-label={`${m.label}: ${money(m[kind])}`}
-                  title={money(m[kind])}
-                >
-                  <div className="bars" aria-hidden="true">
-                    <span className={kind} style={{ height: `${(m[kind] / highest) * 100}%` }}>
-                      {roomy && <b>{wholeMoney(m[kind])}</b>}
-                    </span>
-                  </div>
-                  <small>{m.label}</small>
+                <li key={m.month}>
+                  <button
+                    type="button"
+                    className="month-detail-button"
+                    aria-label={`Detalle de ${m.month}: ${money(m[kind])}`}
+                    aria-pressed={selectedMonth?.month === m.month}
+                    aria-describedby={selectedMonth?.month === m.month ? "month-detail" : undefined}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === "mouse") select("month", m.month);
+                    }}
+                    onPointerLeave={(e) => {
+                      if (e.pointerType === "mouse") clear();
+                    }}
+                    onFocus={() => select("month", m.month)}
+                    onBlur={clear}
+                    onClick={() => select("month", m.month)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") clear();
+                    }}
+                  >
+                    <div className="bars" aria-hidden="true">
+                      <span className={kind} style={{ height: `${(m[kind] / highest) * 100}%` }}>
+                        {roomy && <b>{wholeMoney(m[kind])}</b>}
+                      </span>
+                    </div>
+                    <small>{m.label}</small>
+                  </button>
                 </li>
               ))}
             </ul>
+            <div className="month-detail-slot">
+              {selectedMonth && (
+                <div id="month-detail" role="tooltip" className="chart-readout">
+                  <strong>
+                    {monthName(selectedMonth.month)} {selectedMonth.month.slice(0, 4)}
+                  </strong>
+                  <b>{money(selectedMonth[kind])}</b>
+                  <span>
+                    {percent(monthlyShare(selectedMonth[kind], monthlyTotal))} de{" "}
+                    {cat ?? ofWhat[kind]} en los meses mostrados
+                  </span>
+                </div>
+              )}
+            </div>
           </section>
         </>
       ) : (

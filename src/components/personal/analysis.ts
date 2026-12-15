@@ -1,6 +1,8 @@
 import type { Kind } from "./categories";
 
 type Row = { type: Kind; category: string; subcategory: string; amount: number };
+/** Parte del total de los meses mostrados; sin datos, cero. */
+export const monthlyShare = (amount: number, total: number) => (total > 0 ? amount / total : 0);
 export type Slice = {
   name: string;
   total: number;

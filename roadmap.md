@@ -1,4 +1,5 @@
 # Propuesta navegable Cada Menudo Personal
+- [x] Mostrar monto y porcentaje al señalar o tocar dona y barras de Análisis; comprobar computadora y móvil.
 - [x] Crear metas y añadir aportes en ventanas; comprobar progreso en Metas e Inicio, en computadora y móvil.
 - [x] Preparar inicio y navegación adaptados a computadora y móvil.
 - [x] Preparar movimientos, registro de ejemplo, metas y más opciones.

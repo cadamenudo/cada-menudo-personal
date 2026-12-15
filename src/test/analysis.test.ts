@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { breakdown } from "@/components/personal/analysis";
+import { breakdown, monthlyShare } from "@/components/personal/analysis";
 
 const row = (type: "gasto" | "ingreso", category: string, subcategory: string, amount: number) => ({
   type,
@@ -16,6 +16,10 @@ const rows = [
 ];
 
 describe("análisis por categoría", () => {
+  it("muestra el porcentaje del mes sobre el total de los meses visibles", () => {
+    expect(monthlyShare(250, 1000)).toBe(0.25);
+    expect(monthlyShare(0, 0)).toBe(0);
+  });
   it("reparte un tipo por categoría, de mayor a menor, con su parte del total", () => {
     expect(breakdown(rows, "gasto")).toEqual([
       { name: "Casa", total: 800, share: 0.8 },

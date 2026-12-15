@@ -2901,6 +2901,76 @@ button.budget-head {
 }
 .donut circle {
   stroke: var(--viz);
+  cursor: pointer;
+  pointer-events: visiblePainted;
+}
+.donut circle[aria-pressed="true"],
+.donut circle:focus-visible {
+  stroke-width: 20;
+  filter: brightness(0.95);
+  outline: none;
+}
+.donut-center {
+  pointer-events: none;
+}
+.donut-detail {
+  max-width: 155px;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+.donut-detail > span {
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.donut-detail > strong {
+  font-size: 21px;
+}
+.donut-detail > b {
+  color: var(--primary);
+  font-size: 18px;
+}
+.donut-detail > small {
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+.month-detail-button {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.month-detail-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+.month-detail-button[aria-pressed="true"] .bars {
+  background: var(--soft-violet);
+}
+.month-detail-slot {
+  min-height: 76px;
+  padding-top: 18px;
+}
+.chart-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--soft-violet);
+  font-size: 13px;
+}
+.chart-readout b {
+  color: var(--primary);
+}
+.chart-readout span {
+  color: var(--muted-foreground);
+  font-size: 12px;
 }
 .donut-center {
   position: absolute;

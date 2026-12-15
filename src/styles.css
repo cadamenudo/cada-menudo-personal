@@ -1882,6 +1882,7 @@ h3 {
   font-weight: 600;
 }
 .account-menu button {
+  position: static;
   padding: 10px;
   border: 0;
   border-radius: 8px;

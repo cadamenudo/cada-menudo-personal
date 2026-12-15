@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Personal prototype
+- Shared navigation and demo state wrap the root Outlet; each content section has its own route, so navigation and back/forward remain consistent.
+- Prototype data lives only in React context and is explicitly labelled as temporary; no live account, website, or repository is changed.
+- Personal uses its own violet identity with Business-inspired DM Sans, clear cards, and a single home for each navigation concern.

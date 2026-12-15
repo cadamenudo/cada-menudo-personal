@@ -35,7 +35,7 @@ use the editor.
 - Category drill-down/back preserves scroll; never scrollIntoView the list.
 - Goals and contributions live in the demo context with pure rules in `goals.ts`; Metas and Inicio derive the same progress and respect family visibility. Contributions update only the goal, avoiding duplicate savings movements.
 - Root Outlet shares navigation/state; each section has a route. The shell owns the single back-to-Más link for every Más child screen.
-- Prototype data lives only in React context, labelled temporary; nothing live is changed.
+- Prototype data lives only in React context, labelled temporary; except Ayuda feedback: stored server-side (`feedback.ts` rules), `notifyOwner` email.
 - Personal uses violet, Business-inspired DM Sans and clear cards; avoid duplicate navigation.
 - Use the uploaded logo at intrinsic proportions for desktop/mobile; favicon is a padded local PNG.
 - categories.ts owns category seeds/rules; register and manager read the same demo context.
@@ -54,6 +54,6 @@ use the editor.
 - Seed the demo household with only the owner; example movements belong to the owner or the shared bucket, so adding relatives never inherits fictional personal records. Mi familia lists actual people only, not the shared bucket.
 - Rename people through the demo context with stable IDs so filters, movements and exports retain their assignments; Perfil and Mi familia use the same name. With one visible person, Espacio activo offers only that person without overriding mobile shared filters. Key profile drafts by viewer so switching viewers never saves another person's draft.
 
-- Scope account desktop grids to profile/subscription; preserve mobile stacking and access.
+- Scope account desktop grids to profile/subscription; keep mobile stacking.
 - currencies.ts owns currency symbols and pure formatting; demo context scopes selection per viewer. All UI and Excel use it without conversion.
 - `reminders.ts` holds pure reminder rules; only the explicit pay action creates the expense, so completing never duplicates movements. Inicio, bell and `/recordatorios` share the context list.

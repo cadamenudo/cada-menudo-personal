@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
 import {
   ChartPie,
   ChartColumn,
@@ -10,9 +9,6 @@ import {
   User,
   CreditCard,
   ChevronRight,
-  X,
-  Info,
-  ArrowLeft,
 } from "lucide-react";
 import { PageHeading } from "@/components/personal/shell";
 import { pageHead } from "@/components/personal/demo";
@@ -25,16 +21,6 @@ export const Route = createFileRoute("/mas")({
   component: More,
 });
 function More() {
-  const [selected, setSelected] = useState("");
-  const options = [
-    {
-      name: "Ayuda",
-      description: "Estamos para acompañarte.",
-      icon: CircleHelp,
-      detail:
-        "Explora Inicio, Movimientos y Metas. Prueba Registrar para añadir un movimiento temporal. Todos los datos se restablecen al recargar.",
-    },
-  ];
   return (
     <>
       <PageHeading
@@ -113,38 +99,17 @@ function More() {
           </div>
           <ChevronRight size={20} />
         </Link>
-        {options.map((o) => (
-          <button className="panel more-option" key={o.name} onClick={() => setSelected(o.name)}>
-            <span className="movement-icon">
-              <o.icon size={24} />
-            </span>
-            <div>
-              <h2>{o.name}</h2>
-              <p>{o.description}</p>
-            </div>
-            <ChevronRight size={20} />
-          </button>
-        ))}
-      </div>
-      {selected && (
-        <section className="panel option-detail" role="status">
-          <button
-            className="icon-button"
-            aria-label="Cerrar detalle"
-            onClick={() => setSelected("")}
-          >
-            <X size={19} />
-          </button>
-          <h2>{selected}</h2>
-          <p>{options.find((o) => o.name === selected)?.detail}</p>
-          <span className="detail-note">
-            <Info size={15} /> Vista de ejemplo
+        <Link to="/ayuda" className="panel more-option">
+          <span className="movement-icon">
+            <CircleHelp size={24} />
           </span>
-          <button className="button outline" onClick={() => setSelected("")}>
-            <ArrowLeft size={16} /> Volver a Más
-          </button>
-        </section>
-      )}
+          <div>
+            <h2>Ayuda</h2>
+            <p>Escríbenos por WhatsApp o correo, o envíanos tu opinión.</p>
+          </div>
+          <ChevronRight size={20} />
+        </Link>
+      </div>
     </>
   );
 }

@@ -1,4 +1,6 @@
 # Propuesta navegable Cada Menudo Personal
+- [x] Ayuda como en Business (WhatsApp y correo de atención) con «Tu opinión cuenta»: los comentarios se guardan y avisan al dueño del proyecto.
+- [ ] Aviso de comentarios directo a tech@cadamenudo.com: necesita verificar el dominio de correo.
 - [x] Recordatorios: lista de Vencidos, Hoy y Próximos con crear, editar, repetir, completar y «Registrar pago»; conectada con Inicio y la campana.
 - [ ] Avisos de recordatorios fuera de la app (correo o mensaje): necesita la versión con cuentas reales.
 - [x] Seleccionar moneda en Perfil con la lista facilitada; actualizar símbolos, formularios, Análisis y Excel sin convertir importes; comprobar computadora/móvil.

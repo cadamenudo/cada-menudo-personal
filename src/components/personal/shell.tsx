@@ -38,7 +38,8 @@ export function PersonalShell({ children }: { children: ReactNode }) {
     location === "/familia" ||
     location === "/perfil" ||
     location === "/suscripcion" ||
-    location === "/recordatorios"
+    location === "/recordatorios" ||
+    location === "/ayuda"
       ? "/mas"
       : location;
   // En computadora Análisis tiene su propia entrada; en móvil se llega desde Inicio y Más.
@@ -144,6 +145,8 @@ export function PersonalShell({ children }: { children: ReactNode }) {
                     ? "Mi familia"
                     : location === "/recordatorios"
                       ? "Recordatorios"
+                      : location === "/ayuda"
+                        ? "Ayuda"
                       : (sideItems.find((i) => i.to === sidePath)?.label ?? "Personal")}
             </strong>
           </span>

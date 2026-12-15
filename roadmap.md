@@ -1,4 +1,5 @@
 # Propuesta navegable Cada Menudo Personal
+- [x] Crear metas y añadir aportes en ventanas; comprobar progreso en Metas e Inicio, en computadora y móvil.
 - [x] Preparar inicio y navegación adaptados a computadora y móvil.
 - [x] Preparar movimientos, registro de ejemplo, metas y más opciones.
 - [x] Comprobar navegación y registro en ambos tamaños.

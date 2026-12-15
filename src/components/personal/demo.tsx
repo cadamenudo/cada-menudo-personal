@@ -10,6 +10,14 @@ import {
 import { MONTHS, TODAY } from "./periods";
 import { initialBudgets, type Budgets } from "./budgets";
 import {
+  initialGoals,
+  makeGoal,
+  contribute,
+  type Goal,
+  type GoalInput,
+  type Contribution,
+} from "./goals";
+import {
   initialPeople,
   renamePerson,
   ME,
@@ -37,7 +45,9 @@ export type Movement = {
   /** Recibo adjunto; en la propuesta solo vive en la memoria del navegador. */
   receipt?: { name: string; url: string };
 };
-export type MovementEdit = Partial<Pick<Movement, "name" | "amount" | "date" | "recurrence" | "person">>;
+export type MovementEdit = Partial<
+  Pick<Movement, "name" | "amount" | "date" | "recurrence" | "person">
+>;
 // Datos de ejemplo de todo 2026, hasta el día de «hoy» de la propuesta.
 const round = (n: number) => Math.round(n * 100) / 100;
 const yearOfExamples = (): Movement[] => {
@@ -65,7 +75,15 @@ const yearOfExamples = (): Movement[] => {
       });
     row(1, "gasto", "Alquiler", "Casa", "Hipoteca / Alquiler", 900);
     row(3, "gasto", "Compra del supermercado", "Alimentación", "Supermercado", 82 * vary);
-    row(5, "ahorro", "Fondo de tranquilidad", "Emergencia", "Fondo corto plazo", m < 7 ? 200 : 350, ME);
+    row(
+      5,
+      "ahorro",
+      "Fondo de tranquilidad",
+      "Emergencia",
+      "Fondo corto plazo",
+      m < 7 ? 200 : 350,
+      ME,
+    );
     row(8, "gasto", "Factura de electricidad", "Casa", "Servicios básicos", 62 * vary);
     if (m % 3 === 0)
       row(8, "ingreso", "Comisión del trimestre", "Pago por trabajo", "Comisión", 400, ME);
@@ -95,6 +113,9 @@ export function validAmount(value: string) {
   return Number.isFinite(Number(value)) && Number(value) > 0;
 }
 type Demo = {
+  goals: Goal[];
+  addGoal: (input: GoalInput) => void;
+  addContribution: (id: string, input: Omit<Contribution, "id">) => void;
   movements: Movement[];
   add: (m: Omit<Movement, "id" | "date">) => void;
   update: (id: number, changes: MovementEdit) => void;
@@ -127,6 +148,9 @@ type Demo = {
   removePerson: (id: string) => void;
 };
 const DemoContext = createContext<Demo>({
+  goals: initialGoals,
+  addGoal: () => {},
+  addContribution: () => {},
   movements: initialMovements,
   add: () => {},
   update: () => {},
@@ -153,6 +177,7 @@ const DemoContext = createContext<Demo>({
   removePerson: () => {},
 });
 export function DemoProvider({ children }: { children: ReactNode }) {
+  const [allGoals, setGoals] = useState(initialGoals);
   const [allMovements, setMovements] = useState(initialMovements);
   const [categories, setCategories] = useState(initialCategories);
   const [budgets, setBudgets] = useState(initialBudgets);
@@ -166,6 +191,22 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   return (
     <DemoContext.Provider
       value={{
+        goals: visibleTo(allGoals, me, family, sharing),
+        addGoal: (input) => {
+          if (
+            !people.some((p) => p.id === input.person) &&
+            !(input.person === SHARED && family.find((p) => p.id === me)?.relation !== "hijo")
+          )
+            return;
+          const goal = makeGoal(input, crypto.randomUUID());
+          if (goal) setGoals((prev) => [...prev, goal]);
+        },
+        addContribution: (id, input) => {
+          const allowed = visibleTo(allGoals, me, family, sharing).some((g) => g.id === id);
+          if (!allowed) return;
+          const contribution = { ...input, id: crypto.randomUUID() };
+          setGoals((prev) => prev.map((g) => (g.id === id ? contribute(g, contribution) : g)));
+        },
         movements,
         add: (m) => setMovements((prev) => [{ ...m, id: Date.now(), date: TODAY }, ...prev]),
         update: (id, changes) =>

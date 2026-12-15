@@ -29,6 +29,7 @@ import {
 } from "@/components/personal/periods";
 import { available, money, pageHead, useDemo, type Movement } from "@/components/personal/demo";
 import { budgetRows } from "@/components/personal/budgets";
+import { goalProgress } from "@/components/personal/goals";
 import { PersonFilter } from "@/components/personal/person";
 import { forPerson, personFilter, personName, type Person } from "@/components/personal/people";
 export const Route = createFileRoute("/")({
@@ -80,7 +81,7 @@ function MovementRows({
   );
 }
 function Home() {
-  const { movements, budgets, people, me, canShare } = useDemo();
+  const { movements, budgets, people, me, canShare, goals } = useDemo();
   // El presupuesto siempre es del mes en curso; se muestra la categoría más cerca de su límite.
   const tightest = budgetRows(movements, budgets)[0];
   const search = Route.useSearch();
@@ -88,6 +89,8 @@ function Home() {
   const navigate = Route.useNavigate();
   const who = personFilter(search.persona, people);
   const mine = forPerson(movements, who);
+  const featuredGoal = forPerson(goals, who)[0];
+  const progress = featuredGoal ? goalProgress(featuredGoal) : null;
   const rows = mine.filter((m) => inRange(m.date, period));
   const { ingreso: income, gasto: expenses, ahorro: savings } = totals(rows);
   const several = period.months > 1;
@@ -263,18 +266,26 @@ function Home() {
               <div className="goal-art-label">TU PRÓXIMA AVENTURA</div>
             </div>
             <div className="goal-title">
-              <h3>Unas vacaciones merecidas</h3>
-              <span>60%</span>
+              <h3>{featuredGoal?.title ?? "¿Qué quieres lograr?"}</h3>
+              <span>{progress?.percent ?? 0}%</span>
             </div>
-            <p className="goal-subtitle">Momentos para ti, sin preocupaciones.</p>
+            <p className="goal-subtitle">
+              {featuredGoal?.description ?? "Crea tu primera meta y empieza a ahorrar."}
+            </p>
             <div className="progress-track">
-              <span style={{ width: "60%" }} />
+              <span style={{ width: `${progress?.percent ?? 0}%` }} />
             </div>
             <div className="goal-numbers">
               <strong>
-                $900 <span>de $1,500</span>
+                {money(progress?.saved ?? 0)} <span>de {money(featuredGoal?.total ?? 0)}</span>
               </strong>
-              <small>Te faltan $600</small>
+              <small>
+                {progress
+                  ? progress.remaining > 0
+                    ? `Te faltan ${money(progress.remaining)}`
+                    : "¡Meta alcanzada!"
+                  : "Cada menudo cuenta."}
+              </small>
             </div>
             <Link to="/metas" className="button outline full">
               Ver mis metas <ArrowRight size={16} />

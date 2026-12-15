@@ -1,5 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
+import personalLogo from "../../assets/personal-logo.png.asset.json";
 import {
   House,
   ArrowLeftRight,
@@ -28,13 +29,14 @@ export function PersonalShell({ children }: { children: ReactNode }) {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <Link to="/" className="brand">
-          <span className="brand-symbol">
-            <Sprout size={25} />
-          </span>
-          <span>
-            cada menudo<span className="brand-product">PERSONAL</span>
-          </span>
+        <Link to="/" className="brand" aria-label="Cada Menudo Personal · Inicio">
+          <img
+            src={personalLogo.url}
+            alt="Cada Menudo Personal"
+            width={1012}
+            height={483}
+            fetchPriority="high"
+          />
         </Link>
         <div className="space-label">
           <span className="space-dot" /> Mi espacio personal <ChevronDown size={15} />
@@ -82,8 +84,8 @@ export function PersonalShell({ children }: { children: ReactNode }) {
             Mi espacio <span>/</span>{" "}
             <strong>{items.find((i) => i.to === path)?.label ?? "Personal"}</strong>
           </span>
-          <Link to="/" className="mobile-brand">
-            <Sprout size={23} /> cada menudo
+          <Link to="/" className="mobile-brand" aria-label="Cada Menudo Personal · Inicio">
+            <img src={personalLogo.url} alt="Cada Menudo Personal" width={1012} height={483} />
           </Link>
           <div className="topbar-actions">
             <span className="demo-badge">Propuesta navegable</span>

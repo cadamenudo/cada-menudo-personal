@@ -19,6 +19,8 @@ export type Movement = {
   date: string;
   /** Frecuencia con la que la persona programó que se repita. */
   recurrence?: Recurrence;
+  /** Recibo adjunto; en la propuesta solo vive en la memoria del navegador. */
+  receipt?: { name: string; url: string };
 };
 export type MovementEdit = Partial<Pick<Movement, "name" | "amount" | "date" | "recurrence">>;
 // Datos de ejemplo de todo 2026, hasta el día de «hoy» de la propuesta.

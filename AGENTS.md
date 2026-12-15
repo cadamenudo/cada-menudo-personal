@@ -40,3 +40,4 @@ use the editor.
 - The chosen period lives in URL search params validated on the root route and kept across pages with `retainSearchParams`; `periods.ts` resolves them, so every screen and the export filter by the same range. Always set period params explicitly (retained params cannot be cleared by omission).
 - Example movements carry ISO dates and totals are always derived from them; the prototype's "today" is the fixed `TODAY` constant.
 - Movement grouping is the pure `groupByCategory` in `src/components/personal/movements.ts`; edits, deletes and per-movement recurrence go through the demo context so Inicio, Movimientos and the export stay in sync.
+- Dictation parsing and receipt acceptance are pure rules in `src/components/personal/dictation.ts`; receipts are in-memory object URLs on the movement until a real backend stores them.

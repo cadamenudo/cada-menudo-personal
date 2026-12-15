@@ -10,6 +10,7 @@ import {
   Pencil,
   CalendarClock,
   Trash2,
+  Paperclip,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { PageHeading } from "@/components/personal/shell";
@@ -83,6 +84,11 @@ function MovementItem({
             {m.subcategory} · {formatDate(m.date)}
             {m.recurrence ? (
               <span className="recurrence-pill">{recurrenceLabel[m.recurrence]}</span>
+            ) : null}
+            {m.receipt ? (
+              <a className="receipt-link" href={m.receipt.url} target="_blank" rel="noreferrer">
+                <Paperclip size={12} /> Recibo
+              </a>
             ) : null}
           </span>
         </div>

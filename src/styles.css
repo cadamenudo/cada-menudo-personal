@@ -2262,3 +2262,130 @@ h3 {
     grid-template-columns: 1fr;
   }
 }
+
+/* Formas de registrar y recibo */
+.step-label {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin-bottom: 8px;
+}
+.step-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  margin-bottom: 22px;
+  overflow: hidden;
+}
+.step-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+}
+.register-choose {
+  display: grid;
+  gap: 12px;
+}
+.register-choose h2 {
+  margin-bottom: 6px;
+}
+.register-choose .form-label {
+  margin: 0;
+}
+.register-choose textarea {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--foreground);
+  background: var(--card);
+  resize: vertical;
+}
+.choose-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.choose-option:hover {
+  background: color-mix(in oklab, var(--primary) 88%, var(--foreground));
+}
+.choose-option.wide {
+  min-height: 68px;
+}
+.choose-option small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.85;
+}
+.choose-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.choose-note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+button.cancel-link {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  width: 100%;
+}
+.receipt-field {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin-bottom: 22px;
+}
+.receipt-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+.receipt-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--accent);
+  font-size: 13px;
+}
+.receipt-chip a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--primary);
+  font-weight: 600;
+}
+.receipt-chip button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.receipt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  color: var(--primary);
+  font-weight: 600;
+}

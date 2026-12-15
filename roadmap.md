@@ -6,3 +6,5 @@
 - [x] Descargar los movimientos en Excel.
 - [x] Elegir periodo (mes, mes anterior, últimos 3 meses, año, fechas) con datos de ejemplo de 2026.
 - [x] Agrupar Movimientos por categoría con expandir/contraer, editar, borrar y programar frecuencia.
+- [x] Registrar por dictado, cámara, galería o manual, con recibo adjunto.
+- [ ] Leer el recibo automáticamente y guardar recibos de forma permanente (necesita pasar de propuesta a versión con datos reales).

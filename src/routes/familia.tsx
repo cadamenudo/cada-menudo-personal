@@ -124,8 +124,15 @@ function Family() {
                   <span>
                     {person ? (
                       <>
-                        {relationLabel[person.relation]}
-                        {person.age !== undefined ? ` · ${person.age} años` : ""}{" "}
+                        {[
+                          // No repetir «Pareja · Pareja» cuando el nombre ya lo dice.
+                          relationLabel[person.relation] === p.name
+                            ? ""
+                            : relationLabel[person.relation],
+                          person.age !== undefined ? `${person.age} años` : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}{" "}
                         <span className={`role-pill ${person.access}`}>
                           {roleLabel(person, sharing)}
                         </span>
@@ -162,6 +169,9 @@ function Family() {
                     >
                       <Trash2 size={16} />
                     </button>
+                  )}
+                  {owner && (!person || p.id === ME) && (
+                    <span className="row-action-space" aria-hidden="true" />
                   )}
                 </div>
                 {person && p.id !== ME && owner && (

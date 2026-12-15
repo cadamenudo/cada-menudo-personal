@@ -3043,6 +3043,19 @@ button.budget-head {
 .family-row .avatar {
   flex-shrink: 0;
 }
+.row-action-space {
+  width: 34px;
+  flex-shrink: 0;
+}
+.family-row .role-pill {
+  margin-left: 2px;
+}
+.family-form .form-label {
+  margin: 0;
+}
+.family-form .button {
+  min-height: 46px;
+}
 .family-form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));

@@ -1,0 +1,255 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, ChevronRight, Sparkles } from "lucide-react";
+import { PageHeading } from "@/components/personal/shell";
+import { PeriodPicker } from "@/components/personal/period";
+import { money, pageHead, useDemo } from "@/components/personal/demo";
+import { kindLabel, kinds, type Kind } from "@/components/personal/categories";
+import { breakdown } from "@/components/personal/analysis";
+import {
+  addMonths,
+  byMonth,
+  FIRST_MONTH,
+  inRange,
+  resolvePeriod,
+} from "@/components/personal/periods";
+export const Route = createFileRoute("/analisis")({
+  validateSearch: (s: Record<string, unknown>): { tipo?: string; cat?: string } => ({
+    ...(typeof s["tipo"] === "string" ? { tipo: s["tipo"] } : {}),
+    ...(typeof s["cat"] === "string" ? { cat: s["cat"] } : {}),
+  }),
+  head: () =>
+    pageHead("Análisis", "Mira a dónde va tu dinero: por categoría, por subcategoría y mes a mes."),
+  component: Analysis,
+});
+const COLORS = 8;
+const R = 42;
+const C = 2 * Math.PI * R;
+const percent = (share: number) => `${Math.round(share * 100)} %`;
+const wholeMoney = (n: number) =>
+  new Intl.NumberFormat("es-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(n);
+const ofWhat: Record<Kind, string> = {
+  ingreso: "tus ingresos",
+  gasto: "tus gastos",
+  ahorro: "tu ahorro",
+};
+function Analysis() {
+  const { movements } = useDemo();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const period = resolvePeriod(search);
+  const kind: Kind = kinds.find((k) => k === search.tipo) ?? "gasto";
+  const rows = movements.filter((m) => inRange(m.date, period));
+  const categories = breakdown(rows, kind);
+  // Una categoría que no tiene movimientos en el periodo no se puede abrir.
+  const cat = categories.find((c) => c.name === search.cat)?.name;
+  const slices = cat ? breakdown(rows, kind, cat) : categories;
+  const total = Math.round(slices.reduce((sum, s) => sum + s.total, 0) * 100) / 100;
+  const top = slices[0];
+  const picked = (m: { type: Kind; category: string }) =>
+    m.type === kind && (!cat || m.category === cat);
+  // Con un solo mes elegido, la evolución muestra los seis meses hasta ese mes.
+  const firstMonth = period.from.slice(0, 7);
+  const lastMonth = period.to.slice(0, 7);
+  const single = firstMonth === lastMonth;
+  const start = addMonths(lastMonth, -5);
+  const chartRange = single
+    ? { from: `${start < FIRST_MONTH ? FIRST_MONTH : start}-01`, to: period.to }
+    : period;
+  const months = byMonth(
+    movements.filter((m) => picked(m) && inRange(m.date, chartRange)),
+    chartRange,
+  );
+  const highest = Math.max(1, ...months.map((m) => m[kind]));
+  const roomy = months.length <= 6;
+  const before = period.previous
+    ? movements
+        .filter((m) => picked(m) && period.previous && inRange(m.date, period.previous))
+        .reduce((sum, m) => sum + m.amount, 0)
+    : 0;
+  const change = before > 0 ? Math.round(((total - before) / before) * 100) : null;
+  const what = cat ?? kindLabel[kind].toLowerCase();
+  let offset = 0;
+  return (
+    <>
+      <PageHeading
+        eyebrow="TU DINERO, A LA VISTA"
+        title="Mira a dónde va tu dinero."
+        description="Por categoría, por subcategoría y mes a mes."
+      />
+      <div className="period-row">
+        <div className="filter-tabs kind-tabs analysis-tabs">
+          {kinds.map((k) => (
+            <button
+              key={k}
+              aria-pressed={k === kind}
+              className={k === kind ? "selected" : ""}
+              onClick={() => void navigate({ search: { tipo: k } })}
+            >
+              <span className={`kind-dot ${k}`} /> {kindLabel[k]}
+            </button>
+          ))}
+        </div>
+        <PeriodPicker
+          period={period}
+          onChange={(next) =>
+            void navigate({ search: { ...next, tipo: kind, ...(cat ? { cat } : {}) } })
+          }
+        />
+      </div>
+      {top ? (
+        <>
+          <div className="insight-strip analysis-insight">
+            <span className="spark-icon">
+              <Sparkles size={23} />
+            </span>
+            <div>
+              <strong>
+                «{top.name}» es el {percent(top.share)} de {cat ?? ofWhat[kind]}.
+              </strong>
+              <p>
+                {change === null || !period.previous
+                  ? `En total, ${money(total)} en ${what} durante este periodo.`
+                  : change === 0
+                    ? `En ${what} va igual que en ${period.previous.label}.`
+                    : `En ${what} va ${Math.abs(change)} % ${change < 0 ? "menos" : "más"} que en ${period.previous.label}.`}
+              </p>
+            </div>
+            <span className="insight-tag">Un consejo de Menudito</span>
+          </div>
+          <section className="panel analysis-panel">
+            <div className="panel-heading">
+              <div>
+                <h2>{cat ? `${cat}, por subcategoría` : `${kindLabel[kind]} por categoría`}</h2>
+                <p>
+                  {cat
+                    ? "Toca una subcategoría para ver sus movimientos."
+                    : "Toca una categoría para ver sus subcategorías."}
+                </p>
+              </div>
+              {cat && (
+                <button
+                  type="button"
+                  className="text-link"
+                  onClick={() => void navigate({ search: { tipo: kind } })}
+                >
+                  <ArrowLeft size={16} /> Volver a todas
+                </button>
+              )}
+            </div>
+            <div className="analysis-grid">
+              <div className="donut">
+                <svg viewBox="0 0 120 120" role="img" aria-label={`Reparto de ${what}`}>
+                  <g transform="rotate(-90 60 60)">
+                    {slices.map((s, i) => {
+                      const length = Math.max(0, s.share * C - (slices.length > 1 ? 1.5 : 0));
+                      const dash = offset;
+                      offset += s.share * C;
+                      return (
+                        <circle
+                          key={s.name}
+                          className={`viz-${(i % COLORS) + 1}`}
+                          cx="60"
+                          cy="60"
+                          r={R}
+                          fill="none"
+                          strokeWidth="17"
+                          strokeDasharray={`${length} ${C}`}
+                          strokeDashoffset={-dash}
+                        />
+                      );
+                    })}
+                  </g>
+                </svg>
+                <div className="donut-center">
+                  <span>Total</span>
+                  <strong>{wholeMoney(total)}</strong>
+                </div>
+              </div>
+              <ul className="slice-list">
+                {slices.map((s, i) => {
+                  const body = (
+                    <>
+                      <span className={`slice-dot viz-${(i % COLORS) + 1}`} />
+                      <span className="slice-name">
+                        <strong>{s.name}</strong>
+                        <span className="slice-bar">
+                          <span
+                            className={`viz-${(i % COLORS) + 1}`}
+                            style={{ width: `${Math.max(2, s.share * 100)}%` }}
+                          />
+                        </span>
+                      </span>
+                      <span className="slice-figures">
+                        <strong>{money(s.total)}</strong>
+                        <span>{percent(s.share)}</span>
+                      </span>
+                      <ChevronRight size={18} />
+                    </>
+                  );
+                  return (
+                    <li key={s.name}>
+                      {cat ? (
+                        <Link
+                          to="/movimientos"
+                          search={{ q: s.name, tipo: kind }}
+                          aria-label={`Ver movimientos de ${s.name}`}
+                        >
+                          {body}
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          aria-label={`Ver subcategorías de ${s.name}`}
+                          onClick={() => void navigate({ search: { tipo: kind, cat: s.name } })}
+                        >
+                          {body}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </section>
+          <section className="panel month-chart-panel">
+            <div className="panel-heading">
+              <div>
+                <h2>{cat ?? kindLabel[kind]}, mes a mes</h2>
+                <p>{single ? "Los últimos meses, para comparar." : "En el periodo elegido."}</p>
+              </div>
+            </div>
+            <ul
+              className={roomy ? "month-chart roomy single" : "month-chart single"}
+              style={{ gridTemplateColumns: `repeat(${months.length}, 1fr)` }}
+            >
+              {months.map((m) => (
+                <li
+                  key={m.month}
+                  aria-label={`${m.label}: ${money(m[kind])}`}
+                  title={money(m[kind])}
+                >
+                  <div className="bars" aria-hidden="true">
+                    <span className={kind} style={{ height: `${(m[kind] / highest) * 100}%` }}>
+                      {roomy && <b>{wholeMoney(m[kind])}</b>}
+                    </span>
+                  </div>
+                  <small>{m.label}</small>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      ) : (
+        <section className="panel">
+          <div className="empty-state">
+            No hay {kindLabel[kind].toLowerCase()} en este periodo. Prueba con otro periodo.
+          </div>
+        </section>
+      )}
+    </>
+  );
+}

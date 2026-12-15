@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AnalisisRouteImport } from './routes/analisis'
 import { Route as CategoriasRouteImport } from './routes/categorias'
 import { Route as MasRouteImport } from './routes/mas'
 import { Route as MetasRouteImport } from './routes/metas'
@@ -20,6 +21,11 @@ import { Route as RegistrarRouteImport } from './routes/registrar'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnalisisRoute = AnalisisRouteImport.update({
+  id: '/analisis',
+  path: '/analisis',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriasRoute = CategoriasRouteImport.update({
@@ -55,6 +61,7 @@ const RegistrarRoute = RegistrarRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/analisis': typeof AnalisisRoute
   '/categorias': typeof CategoriasRoute
   '/mas': typeof MasRoute
   '/metas': typeof MetasRoute
@@ -64,6 +71,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/analisis': typeof AnalisisRoute
   '/categorias': typeof CategoriasRoute
   '/mas': typeof MasRoute
   '/metas': typeof MetasRoute
@@ -74,6 +82,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/analisis': typeof AnalisisRoute
   '/categorias': typeof CategoriasRoute
   '/mas': typeof MasRoute
   '/metas': typeof MetasRoute
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/analisis'
     | '/categorias'
     | '/mas'
     | '/metas'
@@ -94,6 +104,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/analisis'
     | '/categorias'
     | '/mas'
     | '/metas'
@@ -103,6 +114,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/analisis'
     | '/categorias'
     | '/mas'
     | '/metas'
@@ -113,6 +125,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AnalisisRoute: typeof AnalisisRoute
   CategoriasRoute: typeof CategoriasRoute
   MasRoute: typeof MasRoute
   MetasRoute: typeof MetasRoute
@@ -128,6 +141,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analisis': {
+      id: '/analisis'
+      path: '/analisis'
+      fullPath: '/analisis'
+      preLoaderRoute: typeof AnalisisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categorias': {
@@ -177,6 +197,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AnalisisRoute: AnalisisRoute,
   CategoriasRoute: CategoriasRoute,
   MasRoute: MasRoute,
   MetasRoute: MetasRoute,

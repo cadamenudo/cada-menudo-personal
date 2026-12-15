@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   ChartPie,
+  ChartColumn,
   Tags,
   CalendarDays,
   CircleHelp,
@@ -60,6 +61,16 @@ function More() {
           <div>
             <h2>Categorías</h2>
             <p>Enciende las que usas, añade las tuyas y programa pagos recurrentes.</p>
+          </div>
+          <ChevronRight size={20} />
+        </Link>
+        <Link to="/analisis" className="panel more-option">
+          <span className="movement-icon">
+            <ChartColumn size={24} />
+          </span>
+          <div>
+            <h2>Análisis</h2>
+            <p>Mira a dónde va tu dinero, por categoría y mes a mes.</p>
           </div>
           <ChevronRight size={20} />
         </Link>

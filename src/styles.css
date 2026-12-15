@@ -2713,3 +2713,225 @@ button.budget-head {
     justify-self: start;
   }
 }
+
+/* Análisis: dona por categoría, detalle por subcategoría y evolución mes a mes */
+:root {
+  --viz-1: oklch(0.48 0.23 283);
+  --viz-2: oklch(0.66 0.15 235);
+  --viz-3: oklch(0.68 0.12 180);
+  --viz-4: oklch(0.8 0.15 85);
+  --viz-5: oklch(0.7 0.17 40);
+  --viz-6: oklch(0.66 0.2 0);
+  --viz-7: oklch(0.62 0.14 150);
+  --viz-8: oklch(0.65 0.03 270);
+}
+.viz-1 {
+  --viz: var(--viz-1);
+}
+.viz-2 {
+  --viz: var(--viz-2);
+}
+.viz-3 {
+  --viz: var(--viz-3);
+}
+.viz-4 {
+  --viz: var(--viz-4);
+}
+.viz-5 {
+  --viz: var(--viz-5);
+}
+.viz-6 {
+  --viz: var(--viz-6);
+}
+.viz-7 {
+  --viz: var(--viz-7);
+}
+.viz-8 {
+  --viz: var(--viz-8);
+}
+.analysis-tabs {
+  margin-bottom: 0;
+}
+.analysis-insight {
+  margin: 18px 0;
+}
+.analysis-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 36px;
+  align-items: center;
+  margin-top: 8px;
+}
+.donut {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+}
+.donut svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.donut circle {
+  stroke: var(--viz);
+}
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 2px;
+}
+.donut-center span {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.donut-center strong {
+  font-size: 24px;
+}
+.slice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.slice-list li + li {
+  border-top: 1px solid var(--border);
+}
+.slice-list a,
+.slice-list button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.slice-list a:hover,
+.slice-list button:hover {
+  background: var(--muted);
+}
+.slice-list svg {
+  color: var(--muted-foreground);
+}
+.slice-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--viz);
+}
+.slice-name {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.slice-name strong {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.slice-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--muted);
+  overflow: hidden;
+}
+.slice-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--viz);
+}
+.slice-figures {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+.slice-figures strong {
+  font-size: 14px;
+}
+.slice-figures span {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.month-chart.single .bars span {
+  max-width: 34px;
+}
+.month-chart.roomy.single {
+  gap: 14px;
+}
+.month-chart.roomy.single .bars span {
+  max-width: 64px;
+}
+.analysis-link {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--foreground);
+}
+.analysis-link:hover {
+  border-color: var(--primary);
+}
+.analysis-link > div {
+  flex: 1;
+  min-width: 0;
+}
+.analysis-link strong {
+  font-size: 14px;
+}
+.analysis-link p {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.analysis-link .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .analysis-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .donut {
+    max-width: 230px;
+  }
+}
+@media (max-width: 760px) {
+  .analysis-link .text-link {
+    font-size: 0;
+    gap: 0;
+  }
+  .month-chart.roomy.single {
+    gap: 6px;
+  }
+  .month-chart.roomy.single .bars b {
+    font-size: 10px;
+  }
+  .month-chart.roomy.single small {
+    font-size: 11px;
+  }
+}
+.analysis-panel .panel-heading .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}

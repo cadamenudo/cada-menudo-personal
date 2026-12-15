@@ -1,0 +1,29 @@
+import type { Kind } from "./categories";
+
+type Row = { type: Kind; category: string; subcategory: string; amount: number };
+export type Slice = {
+  name: string;
+  total: number;
+  /** Parte del total, de 0 a 1. */ share: number;
+};
+
+/**
+ * Reparte los movimientos de un tipo por categoría o, si se da una categoría,
+ * por sus subcategorías; de mayor a menor importe.
+ */
+export function breakdown(rows: Row[], kind: Kind, category?: string): Slice[] {
+  const sums = new Map<string, number>();
+  for (const r of rows) {
+    if (r.type !== kind || (category !== undefined && r.category !== category)) continue;
+    const key = category === undefined ? r.category : r.subcategory;
+    sums.set(key, (sums.get(key) ?? 0) + r.amount);
+  }
+  const all = [...sums.values()].reduce((a, b) => a + b, 0);
+  return [...sums.entries()]
+    .map(([name, total]) => ({
+      name,
+      total: Math.round(total * 100) / 100,
+      share: all > 0 ? total / all : 0,
+    }))
+    .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "es"));
+}

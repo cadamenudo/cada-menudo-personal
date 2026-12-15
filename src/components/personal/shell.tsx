@@ -14,6 +14,7 @@ import {
   CircleHelp,
   X,
   LogOut,
+  ChartPie,
 } from "lucide-react";
 const items = [
   { to: "/" as const, label: "Inicio", icon: House },
@@ -25,7 +26,17 @@ const items = [
 export function PersonalShell({ children }: { children: ReactNode }) {
   const location = useRouterState({ select: (s) => s.location.pathname });
   // Categorías y Presupuesto viven dentro de Más, así que Más queda marcado mientras se consulta.
-  const path = location === "/categorias" || location === "/presupuesto" ? "/mas" : location;
+  const path =
+    location === "/categorias" || location === "/presupuesto" || location === "/analisis"
+      ? "/mas"
+      : location;
+  // En computadora Análisis tiene su propia entrada; en móvil se llega desde Inicio y Más.
+  const sidePath = location === "/analisis" ? location : path;
+  const sideItems = [
+    ...items.slice(0, 2),
+    { to: "/analisis" as const, label: "Análisis", icon: ChartPie },
+    ...items.slice(3),
+  ];
   const [panel, setPanel] = useState<"" | "notice" | "account" | "exit">("");
   const toggle = (name: "notice" | "account" | "exit") => setPanel(panel === name ? "" : name);
   const [ready, setReady] = useState(false);
@@ -56,15 +67,13 @@ export function PersonalShell({ children }: { children: ReactNode }) {
         </Link>
         <div className="nav-caption">TU DINERO, EN ORDEN</div>
         <nav aria-label="Navegación principal">
-          {items
-            .filter((i) => i.to !== "/registrar")
-            .map((i) => (
-              <Link key={i.to} to={i.to} className={`side-link ${path === i.to ? "active" : ""}`}>
-                <i.icon size={20} />
-                {i.label}
-                {path === i.to && <span className="active-dot" />}
-              </Link>
-            ))}
+          {sideItems.map((i) => (
+            <Link key={i.to} to={i.to} className={`side-link ${sidePath === i.to ? "active" : ""}`}>
+              <i.icon size={20} />
+              {i.label}
+              {sidePath === i.to && <span className="active-dot" />}
+            </Link>
+          ))}
         </nav>
         <div className="sidebar-tip">
           <span className="tip-icon">
@@ -88,7 +97,9 @@ export function PersonalShell({ children }: { children: ReactNode }) {
             <strong>
               {location === "/categorias"
                 ? "Categorías"
-                : (items.find((i) => i.to === path)?.label ?? "Personal")}
+                : location === "/presupuesto"
+                  ? "Presupuesto"
+                  : (sideItems.find((i) => i.to === sidePath)?.label ?? "Personal")}
             </strong>
           </span>
           <Link to="/" className="mobile-brand" aria-label="Cada Menudo Personal · Inicio">
@@ -205,7 +216,7 @@ export function SectionLink({
   to,
   children,
 }: {
-  to: "/" | "/movimientos" | "/metas" | "/mas" | "/presupuesto";
+  to: "/" | "/movimientos" | "/metas" | "/mas" | "/presupuesto" | "/analisis";
   children: ReactNode;
 }) {
   return (

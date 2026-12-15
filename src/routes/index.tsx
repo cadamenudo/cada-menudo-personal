@@ -15,11 +15,11 @@ import {
   Flag,
   CalendarDays,
   ChartPie,
+  ChartColumn,
 } from "lucide-react";
 import { PageHeading, SectionLink } from "@/components/personal/shell";
 import { PeriodPicker } from "@/components/personal/period";
 import {
-  byMonth,
   formatDay,
   inRange,
   monthName,
@@ -63,12 +63,6 @@ function MovementRows({ movements }: { movements: Movement[] }) {
     </div>
   );
 }
-const wholeMoney = (n: number) =>
-  new Intl.NumberFormat("es-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(n);
 function Home() {
   const { movements, budgets } = useDemo();
   // El presupuesto siempre es del mes en curso; se muestra la categoría más cerca de su límite.
@@ -79,10 +73,6 @@ function Home() {
   const { ingreso: income, gasto: expenses, ahorro: savings } = totals(rows);
   const several = period.months > 1;
   const average = (n: number) => `Unos ${money(n / period.months)} al mes`;
-  const months = byMonth(rows, period);
-  // Con pocos meses sobra sitio: barras anchas con su cifra encima.
-  const roomy = months.length <= 4;
-  const top = Math.max(1, ...months.flatMap((m) => [m.ingreso, m.gasto, m.ahorro]));
   const before = period.previous
     ? totals(movements.filter((m) => period.previous && inRange(m.date, period.previous))).gasto
     : 0;
@@ -163,46 +153,18 @@ function Home() {
         </div>
         <span className="insight-tag">Un consejo de Menudito</span>
       </div>
-      {months.length > 1 && (
-        <section className="panel month-chart-panel">
-          <div className="panel-heading">
-            <div>
-              <h2>Mes a mes</h2>
-              <p>Lo que entró, lo que salió y lo que guardaste.</p>
-            </div>
-            <div className="chart-legend">
-              <span className="ingreso">Ingresos</span>
-              <span className="gasto">Gastos</span>
-              <span className="ahorro">Ahorro</span>
-            </div>
-          </div>
-          <ul
-            className={roomy ? "month-chart roomy" : "month-chart"}
-            style={{ gridTemplateColumns: `repeat(${months.length}, 1fr)` }}
-          >
-            {months.map((m) => (
-              <li
-                key={m.month}
-                aria-label={`${m.label}: ingresos ${money(m.ingreso)}, gastos ${money(m.gasto)}, ahorro ${money(m.ahorro)}`}
-                title={`Ingresos ${money(m.ingreso)} · Gastos ${money(m.gasto)} · Ahorro ${money(m.ahorro)}`}
-              >
-                <div className="bars" aria-hidden="true">
-                  {(["ingreso", "gasto", "ahorro"] as const).map((kind) => (
-                    <span
-                      key={kind}
-                      className={kind}
-                      style={{ height: `${(m[kind] / top) * 100}%` }}
-                    >
-                      {roomy && <b>{wholeMoney(m[kind])}</b>}
-                    </span>
-                  ))}
-                </div>
-                <small>{m.label}</small>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <Link to="/analisis" className="analysis-link">
+        <span className="spark-icon">
+          <ChartColumn size={21} />
+        </span>
+        <div>
+          <strong>Míralo en gráficas</strong>
+          <p>Tus gastos por categoría y subcategoría, y cómo van mes a mes.</p>
+        </div>
+        <span className="text-link">
+          Ver análisis <ArrowRight size={16} />
+        </span>
+      </Link>
       <div className="home-columns">
         <div>
           <section className="panel">

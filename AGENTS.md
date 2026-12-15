@@ -42,3 +42,4 @@ use the editor.
 - Movement grouping is the pure `groupByCategory` in `src/components/personal/movements.ts`; edits, deletes and per-movement recurrence go through the demo context so Inicio, Movimientos and the export stay in sync.
 - Dictation parsing and receipt acceptance are pure rules in `src/components/personal/dictation.ts`; receipts are in-memory object URLs on the movement until a real backend stores them.
 - Budget rules (80 % warning threshold, typical spend, totals) are pure functions in `src/components/personal/budgets.ts`; limits are keyed by expense category name in the demo context and always apply to the current month, independent of the chosen period.
+- Charts live on the `/analisis` route, not on Inicio; the category/subcategory split is the pure `breakdown` in `src/components/personal/analysis.ts`, and kind (`tipo`) and drilled category (`cat`) are URL search params next to the shared period.

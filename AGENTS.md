@@ -35,7 +35,7 @@ use the editor.
 - Category drill-down/back preserves scroll; never scrollIntoView the list.
 - Goals and contributions live in the demo context with pure rules in `goals.ts`; Metas and Inicio derive the same progress and respect family visibility. Contributions update only the goal, avoiding duplicate savings movements.
 - Root Outlet shares navigation/state; each section has a route. The shell owns the single back-to-Más link for every Más child screen.
-- Prototype data lives only in React context and is explicitly labelled as temporary; no live account, website, or repository is changed.
+- Prototype data lives only in React context, labelled temporary; nothing live is changed.
 - Personal uses violet, Business-inspired DM Sans and clear cards; avoid duplicate navigation.
 - Use the uploaded logo at intrinsic proportions for desktop/mobile; favicon is a padded local PNG.
 - categories.ts owns category seeds/rules; register and manager read the same demo context.
@@ -44,7 +44,7 @@ use the editor.
 - The chosen period lives in URL search params validated on the root route and kept across pages with `retainSearchParams`; `periods.ts` resolves them, so every screen and the export filter by the same range. Always set period params explicitly (retained params cannot be cleared by omission).
 - Movements use ISO dates and derived totals; prototype today is the fixed TODAY constant.
 - Movement grouping is the pure `groupByCategory` in `src/components/personal/movements.ts`; edits, deletes and per-movement recurrence go through the demo context so Inicio, Movimientos and the export stay in sync.
-- Dictation parsing and receipt acceptance are pure rules in `src/components/personal/dictation.ts`; receipts are in-memory object URLs on the movement until a real backend stores them.
+- Dictation parsing and receipt acceptance are pure rules in `dictation.ts`; receipts are in-memory object URLs until a backend stores them.
 - Budget rules (80 % warning threshold, typical spend, totals) are pure functions in `src/components/personal/budgets.ts`; limits are keyed by expense category name in the demo context and always apply to the current month, independent of the chosen period.
 - Charts live on the `/analisis` route, not on Inicio; the category/subcategory split is the pure `breakdown` in `src/components/personal/analysis.ts`, and kind (`tipo`) and drilled category (`cat`) are URL search params next to the shared period.
 - People rules (who a movement belongs to, the shared bucket, per-person spend, dictation matching) are pure functions in `src/components/personal/people.ts`; every movement carries a `person` id, shared items use the `compartido` bucket rather than a person, and the person filter is the retained root search param `persona` (use the explicit `todos` value to clear it). The sidebar's active-space select sets it on desktop and the `PersonFilter` chip row sets it on phones (where the sidebar is hidden); Registrar defaults its person to the one being viewed.
@@ -56,4 +56,4 @@ use the editor.
 
 - Scope account desktop grids to profile/subscription; preserve mobile stacking and access.
 - currencies.ts owns currency symbols and pure formatting; demo context scopes selection per viewer. All UI and Excel use it without conversion.
-- Reminder rules are pure in `reminders.ts`; a reminder with an amount is a payment whose expense is created only by the explicit pay action, so completing never duplicates movements. Inicio, the bell and `/recordatorios` read the same context list.
+- `reminders.ts` holds pure reminder rules; only the explicit pay action creates the expense, so completing never duplicates movements. Inicio, bell and `/recordatorios` share the context list.

@@ -3010,9 +3010,6 @@ button.budget-head {
 .family-add {
   margin-top: 17px;
 }
-.family-total {
-  font-size: 22px;
-}
 .family-list {
   list-style: none;
   margin: 0;
@@ -3022,6 +3019,8 @@ button.budget-head {
   border-top: 1px solid var(--border);
 }
 .family-row {
+  position: relative;
+  padding-right: 28px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -3038,7 +3037,10 @@ button.budget-head {
   text-decoration: none;
 }
 .family-row > a > svg {
-  flex-shrink: 0;
+  /* La flecha va siempre al final de la fila, después de los botones. */
+  position: absolute;
+  right: 0;
+  top: 24px;
   color: var(--muted-foreground);
 }
 .family-row .avatar {
@@ -3117,28 +3119,41 @@ button.budget-head {
 .family-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
-  padding: 0 0 14px 51px;
+  flex-shrink: 0;
+}
+.family-actions:empty {
+  display: none;
 }
 .family-actions .button {
-  min-height: 36px;
-  padding: 7px 13px;
+  min-height: 34px;
+  padding: 6px 12px;
   font-size: 12px;
+  gap: 6px;
 }
 .row-form.access-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
   gap: 14px;
-  max-width: 560px;
+  margin-left: 47px;
+  padding: 18px;
 }
 .row-form.access-form > * {
   flex: none;
   width: auto;
   margin: 0;
 }
+.access-title {
+  font-size: 14px;
+}
+.access-form .form-label {
+  max-width: 420px;
+}
 .sharing-options {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 10px;
   border: 0;
   padding: 0;
@@ -3179,8 +3194,25 @@ button.budget-head {
   .viewer-banner {
     padding: 10px 16px;
   }
+  .family-row {
+    flex-wrap: wrap;
+  }
+  .family-row > .family-private,
+  .family-row > a {
+    flex-basis: 60%;
+  }
   .family-actions {
-    padding-left: 0;
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0 0 14px 47px;
+  }
+  .row-form.access-form {
+    margin-left: 0;
+    padding: 14px;
+  }
+  .access-form .row-form-actions .button {
+    flex: 1;
   }
 }
 

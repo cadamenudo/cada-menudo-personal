@@ -1,16 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, ChevronRight, Info, Trash2, UserPlus } from "lucide-react";
+import { ArrowLeft, ChevronRight, Info, KeyRound, Trash2, UserPlus } from "lucide-react";
 import { PageHeading } from "@/components/personal/shell";
-import { money, pageHead, useDemo } from "@/components/personal/demo";
-import { monthName, TODAY } from "@/components/personal/periods";
+import { pageHead, useDemo } from "@/components/personal/demo";
+import { TODAY } from "@/components/personal/periods";
 import {
   canHaveAccess,
   ME,
   OWN_ACCESS_AGE,
   relationLabel,
   roleLabel,
-  spendByPerson,
+  SHARED,
   validContact,
   type Relation,
   type Sharing,
@@ -57,7 +57,6 @@ function SharingChoice({ value, onChange }: { value: Sharing; onChange: (s: Shar
 }
 function Family() {
   const {
-    movements,
     people,
     family,
     me,
@@ -80,13 +79,12 @@ function Family() {
   const owner = me === ME;
   const viewer = family.find((p) => p.id === me);
   const manages = owner || (viewer?.relation === "pareja" && sharing === "todo");
-  const parts = spendByPerson(
-    movements.filter((m) => m.date.startsWith(MONTH)),
-    // El titular siempre ve a toda la familia en la lista, aunque no vea su dinero.
-    owner ? family : people,
-    canShare,
-  );
-  const total = Math.round(parts.reduce((sum, p) => sum + p.total, 0) * 100) / 100;
+  // Aquí no van importes: tocar a alguien lleva a sus movimientos, donde está el detalle.
+  // El titular siempre ve a toda la familia en la lista, aunque no vea su dinero.
+  const parts = [
+    ...(owner ? family : people).map((p) => ({ id: p.id, name: p.name })),
+    ...(canShare ? [{ id: SHARED, name: "Compartido" }] : []),
+  ];
   const taken = family.some((p) => p.name.toLowerCase() === name.trim().toLowerCase());
   const years = Number(age);
   const ageOk = relation !== "hijo" || (age !== "" && Number.isInteger(years) && years >= 0);
@@ -106,10 +104,9 @@ function Family() {
       <section className="panel">
         <div className="panel-heading">
           <div>
-            <h2>Gastos de {monthName(MONTH)}</h2>
-            <p>Cada gasto se cuenta una sola vez. Toca a alguien para ver sus movimientos.</p>
+            <h2>Personas</h2>
+            <p>Toca a alguien para ver sus movimientos con todo el detalle.</p>
           </div>
-          <strong className="family-total">{money(total)}</strong>
         </div>
         <ul className="family-list">
           {parts.map((p) => {
@@ -141,8 +138,14 @@ function Family() {
                       "Lo que es de todos en casa"
                     )}
                   </span>
+                  {person && owner && person.access === "perfil" && !canHaveAccess(person) && (
+                    <span>Tendrá acceso propio a los {OWN_ACCESS_AGE} años. Por ahora lo manejas tú.</span>
+                  )}
+                  {person && owner && person.access === "pendiente" && (
+                    <span>Invitación enviada a {person.contact}.</span>
+                  )}
+                  {hidden && <span>Sus movimientos personales son privados.</span>}
                 </span>
-                <strong className="movement-amount">{hidden ? "Privado" : money(p.total)}</strong>
               </>
             );
             return (
@@ -153,55 +156,37 @@ function Family() {
                   ) : (
                     <Link
                       to="/movimientos"
-                      search={{ persona: p.id, tipo: "gasto", periodo: "mes", mes: MONTH }}
+                      search={{ persona: p.id, periodo: "mes", mes: MONTH }}
                       aria-label={`Ver movimientos de ${p.name}`}
                     >
                       {body}
                       <ChevronRight size={18} />
                     </Link>
                   )}
-                  {person && p.id !== ME && owner && (
-                    <button
-                      className="row-action danger"
-                      aria-label={`Quitar a ${p.name}`}
-                      title="Quitar de la familia"
-                      onClick={() => setRemoving(removing === p.id ? "" : p.id)}
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  )}
-                  {owner && (!person || p.id === ME) && (
-                    <span className="row-action-space" aria-hidden="true" />
-                  )}
-                </div>
                 {person && p.id !== ME && owner && (
                   <div className="family-actions">
-                    {person.access === "perfil" &&
-                      (canHaveAccess(person) ? (
-                        <button
-                          className="button outline"
-                          onClick={() => {
-                            setInviting(inviting === p.id ? "" : p.id);
-                            setContact(person.contact ?? "");
-                            setChoice(sharing);
-                          }}
-                        >
-                          Dar acceso a {p.name}
-                        </button>
-                      ) : (
-                        <span className="row-form-note">
-                          Podrá tener acceso propio a los {OWN_ACCESS_AGE} años. Por ahora lo
-                          manejas tú.
-                        </span>
-                      ))}
+                    {person.access === "perfil" && canHaveAccess(person) && inviting !== p.id && (
+                      <button
+                        className="button outline"
+                        aria-label={`Dar acceso a ${p.name}`}
+                        onClick={() => {
+                          setInviting(p.id);
+                          setRemoving("");
+                          setContact(person.contact ?? "");
+                          setChoice(sharing);
+                        }}
+                      >
+                        <KeyRound size={14} /> Dar acceso
+                      </button>
+                    )}
                     {person.access === "pendiente" && (
                       <>
-                        <span className="row-form-note">Invitación enviada a {person.contact}.</span>
                         <button
                           className="button outline"
+                          aria-label={`Simular que ${p.name} aceptó`}
                           onClick={() => setAccess(p.id, "activo")}
                         >
-                          Simular que {p.name} aceptó
+                          Simular que aceptó
                         </button>
                         <button
                           className="button outline"
@@ -226,6 +211,20 @@ function Family() {
                     )}
                   </div>
                 )}
+                  {person && p.id !== ME && owner && (
+                    <button
+                      className="row-action danger"
+                      aria-label={`Quitar a ${p.name}`}
+                      title="Quitar de la familia"
+                      onClick={() => setRemoving(removing === p.id ? "" : p.id)}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  )}
+                  {owner && (!person || p.id === ME) && (
+                    <span className="row-action-space" aria-hidden="true" />
+                  )}
+                </div>
                 {person && inviting === p.id && person.access === "perfil" && (
                   <form
                     className="row-form access-form"
@@ -237,6 +236,7 @@ function Family() {
                       setInviting("");
                     }}
                   >
+                    <strong className="access-title">Dar acceso a {p.name}</strong>
                     <label className="form-label">
                       Correo o teléfono de {p.name}
                       <input

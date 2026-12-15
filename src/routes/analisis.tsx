@@ -3,9 +3,9 @@ import { ArrowLeft, ChevronRight, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { PageHeading } from "@/components/personal/shell";
 import { PeriodPicker } from "@/components/personal/period";
-import { money, pageHead, useDemo } from "@/components/personal/demo";
+import { pageHead, useDemo } from "@/components/personal/demo";
 import { kindLabel, kinds, type Kind } from "@/components/personal/categories";
-import { breakdown, monthlyShare } from "@/components/personal/analysis";
+import { analysisMoney as money, breakdown, monthlyShare } from "@/components/personal/analysis";
 import { PersonFilter } from "@/components/personal/person";
 import { forPerson, personFilter } from "@/components/personal/people";
 import {
@@ -29,12 +29,7 @@ const COLORS = 8;
 const R = 42;
 const C = 2 * Math.PI * R;
 const percent = (share: number) => `${Math.round(share * 100)} %`;
-const wholeMoney = (n: number) =>
-  new Intl.NumberFormat("es-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(n);
+const wholeMoney = money;
 const ofWhat: Record<Kind, string> = {
   ingreso: "tus ingresos",
   gasto: "tus gastos",
@@ -326,7 +321,7 @@ function Analysis() {
             </ul>
             <div className="month-detail-slot">
               {selectedMonth && (
-                <div id="month-detail" role="tooltip" className="chart-readout">
+                <div id="month-detail" role="tooltip" className={`chart-readout ${kind}`}>
                   <strong>
                     {monthName(selectedMonth.month)} {selectedMonth.month.slice(0, 4)}
                   </strong>

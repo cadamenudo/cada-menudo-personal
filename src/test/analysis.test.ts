@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { breakdown, monthlyShare } from "@/components/personal/analysis";
+import { analysisMoney, breakdown, monthlyShare } from "@/components/personal/analysis";
 
 const row = (type: "gasto" | "ingreso", category: string, subcategory: string, amount: number) => ({
   type,
@@ -16,6 +16,12 @@ const rows = [
 ];
 
 describe("análisis por categoría", () => {
+  it("muestra importes sin decimales, redondeando al entero más cercano", () => {
+    expect(analysisMoney(114.49)).toBe("$114");
+    expect(analysisMoney(114.5)).toBe("$115");
+    expect(analysisMoney(114.51)).toBe("$115");
+    expect(analysisMoney(3300)).toBe("$3,300");
+  });
   it("muestra el porcentaje del mes sobre el total de los meses visibles", () => {
     expect(monthlyShare(250, 1000)).toBe(0.25);
     expect(monthlyShare(0, 0)).toBe(0);

@@ -2948,9 +2948,6 @@ button.budget-head {
   outline: 2px solid var(--primary);
   outline-offset: 4px;
 }
-.month-detail-button[aria-pressed="true"] .bars {
-  background: var(--soft-violet);
-}
 .month-detail-slot {
   min-height: 76px;
   padding-top: 18px;
@@ -2962,14 +2959,27 @@ button.budget-head {
   align-items: center;
   padding: 12px 16px;
   border-radius: 10px;
-  background: var(--soft-violet);
+  background: var(--detail-background);
+  color: var(--detail-color);
   font-size: 13px;
 }
+.chart-readout.ingreso {
+  --detail-background: var(--success-soft);
+  --detail-color: var(--success);
+}
+.chart-readout.gasto {
+  --detail-background: var(--peach);
+  --detail-color: var(--peach-ink);
+}
+.chart-readout.ahorro {
+  --detail-background: var(--soft-violet);
+  --detail-color: var(--violet-ink);
+}
 .chart-readout b {
-  color: var(--primary);
+  color: var(--detail-color);
 }
 .chart-readout span {
-  color: var(--muted-foreground);
+  color: var(--detail-color);
   font-size: 12px;
 }
 .donut-center {

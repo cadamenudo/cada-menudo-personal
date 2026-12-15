@@ -1,5 +1,13 @@
 import type { Kind } from "./categories";
 
+/** Solo presentación: redondea al entero más cercano, con .50 hacia arriba. */
+export const analysisMoney = (amount: number) =>
+  new Intl.NumberFormat("es-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(amount);
+
 type Row = { type: Kind; category: string; subcategory: string; amount: number };
 /** Parte del total de los meses mostrados; sin datos, cero. */
 export const monthlyShare = (amount: number, total: number) => (total > 0 ? amount / total : 0);

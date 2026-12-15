@@ -11,6 +11,7 @@ import {
   Images,
   Paperclip,
   X,
+  ChevronDown,
 } from "lucide-react";
 import { PageHeading } from "@/components/personal/shell";
 import { pageHead, useDemo, validAmount } from "@/components/personal/demo";
@@ -42,6 +43,7 @@ function Register() {
   const [name, setName] = useState("");
   const [chosen, setChosen] = useState("");
   const [showAll, setShowAll] = useState(false);
+  const [openCat, setOpenCat] = useState<string | null>(null);
   const groups = availableCategories(categories, type);
   const options = groups.flatMap((c) =>
     c.subs.map((s) => ({ id: s.id, category: c.name, subcategory: s.name })),
@@ -281,33 +283,59 @@ function Register() {
                       type="button"
                       className="more"
                       aria-expanded={showAll}
-                      onClick={() => setShowAll(!showAll)}
+                      onClick={() => {
+                        setShowAll(!showAll);
+                        setOpenCat(groups.find((c) => c.name === choice.category)?.id ?? null);
+                      }}
                     >
                       {showAll ? "Ocultar lista" : "Ver todas"}
                     </button>
                   </div>
                   {showAll && (
-                    <select
-                      aria-label="Todas las categorías"
-                      value={choice.id}
-                      onChange={(e) => {
-                        setChosen(e.target.value);
-                        setShowAll(false);
-                      }}
-                    >
-                      {groups.map((c) => (
-                        <optgroup key={c.id} label={c.name}>
-                          {c.subs.map((sub) => (
-                            <option key={sub.id} value={sub.id}>
-                              {sub.name}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
-                    </select>
+                    <ul className="category-tree" aria-label="Todas las categorías">
+                      {groups.map((c) => {
+                        const open = openCat === c.id;
+                        return (
+                          <li key={c.id}>
+                            <button
+                              type="button"
+                              className="tree-head"
+                              aria-expanded={open}
+                              onClick={() => setOpenCat(open ? null : c.id)}
+                            >
+                              <ChevronDown size={18} />
+                              <strong>{c.name}</strong>
+                              <span>
+                                {c.subs.length === 1
+                                  ? "1 subcategoría"
+                                  : `${c.subs.length} subcategorías`}
+                              </span>
+                            </button>
+                            {open && (
+                              <div className="chip-list" role="group" aria-label={c.name}>
+                                {c.subs.map((sub) => (
+                                  <button
+                                    key={sub.id}
+                                    type="button"
+                                    aria-pressed={sub.id === choice.id}
+                                    className={sub.id === choice.id ? "selected" : ""}
+                                    onClick={() => {
+                                      setChosen(sub.id);
+                                      setShowAll(false);
+                                    }}
+                                  >
+                                    {sub.name}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
                   )}
                   <small>
-                    Se guardará en «{choice.category}».{" "}
+                    Se guardará en «{choice.category} › {choice.subcategory}».{" "}
                     <Link to="/categorias" search={{ tipo: type }} className="text-link">
                       Administrar mis categorías
                     </Link>

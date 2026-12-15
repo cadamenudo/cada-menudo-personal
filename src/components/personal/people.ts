@@ -1,4 +1,7 @@
-export type Relation = "titular" | "pareja" | "hijo" | "familiar";
+// Solo familia directa: pareja e hijos.
+export type Relation = "titular" | "pareja" | "hijo";
+/** Edad desde la que un hijo podrá tener acceso propio (supervisado). */
+export const OWN_ACCESS_AGE = 15;
 export type Person = { id: string; name: string; relation: Relation };
 
 /** El titular: a quien corresponde un movimiento si no se dice otra cosa. */
@@ -12,7 +15,6 @@ export const relationLabel: Record<Relation, string> = {
   titular: "Administrador principal",
   pareja: "Pareja",
   hijo: "Hijo o hija",
-  familiar: "Otro familiar",
 };
 export const initialPeople: Person[] = [
   { id: ME, name: "Yo", relation: "titular" },

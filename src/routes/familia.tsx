@@ -6,6 +6,7 @@ import { money, pageHead, useDemo } from "@/components/personal/demo";
 import { monthName, TODAY } from "@/components/personal/periods";
 import {
   ME,
+  OWN_ACCESS_AGE,
   relationLabel,
   SHARED,
   spendByPerson,
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/familia")({
   component: Family,
 });
 const MONTH = TODAY.slice(0, 7);
-const relations: Relation[] = ["pareja", "hijo", "familiar"];
+const relations: Relation[] = ["pareja", "hijo"];
 function Family() {
   const { movements, people, addPerson, removePerson } = useDemo();
   const [name, setName] = useState("");
@@ -111,7 +112,7 @@ function Family() {
         <div className="panel-heading">
           <div>
             <h2>Añadir persona</h2>
-            <p>Por ahora es un perfil que administras tú; luego podrá tener su propio acceso.</p>
+            <p>Solo familia directa: tu pareja y tus hijos. Por ahora son perfiles que administras tú.</p>
           </div>
         </div>
         <form
@@ -149,7 +150,8 @@ function Family() {
         </form>
         {taken && <p className="form-warning">Ya hay una persona con ese nombre.</p>}
         <p className="form-note">
-          <Info size={17} /> Las invitaciones y los permisos llegan en la siguiente etapa.
+          <Info size={17} /> En la siguiente etapa tu pareja podrá tener su propio acceso, y tus hijos desde los{" "}
+          {OWN_ACCESS_AGE} años.
         </p>
       </section>
     </>

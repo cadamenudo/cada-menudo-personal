@@ -2091,11 +2091,15 @@ h3 {
     gap: 1px;
   }
   .month-chart.roomy {
-    gap: 8px;
+    gap: 14px;
   }
   .month-chart.roomy .bars {
     height: 160px;
-    gap: 4px;
+    gap: 5px;
+  }
+  .month-chart.roomy .bars span {
+    max-width: 30px;
+    border-radius: 6px 6px 0 0;
   }
   .month-chart.roomy .bars b {
     font-size: 9px;

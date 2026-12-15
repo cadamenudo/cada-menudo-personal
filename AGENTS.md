@@ -35,9 +35,9 @@ use the editor.
 - Category drill-down/back preserves scroll; never scrollIntoView the list.
 - Goals and contributions live in the demo context with pure rules in `goals.ts`; Metas and Inicio derive the same progress and respect family visibility. Contributions update only the goal, avoiding duplicate savings movements.
 - Root Outlet shares navigation/state; each section has a route. The shell owns the single back-to-Más link for every Más child screen.
-- Prototype data lives only in React context, labelled temporary; except Ayuda feedback: stored server-side (`feedback.ts` rules), `notifyOwner` email.
-- Personal uses violet, Business-inspired DM Sans and clear cards; avoid duplicate navigation.
-- Use the uploaded logo at intrinsic proportions for desktop/mobile; favicon is a padded local PNG.
+- Prototype data lives only in React context, labelled temporary; except Ayuda feedback: stored server-side (`feedback.ts` rules), `notifyOwner` email. `legal.ts`: team legal texts verbatim.
+- Violet, Business-inspired DM Sans, clear cards; no duplicate navigation.
+- Uploaded logo at intrinsic proportions; favicon is a padded local PNG.
 - categories.ts owns category seeds/rules; register and manager read the same demo context.
 - The Excel file is built in the browser with `write-excel-file`, loaded on demand and prepared before the click, so the download keeps its user gesture on phones.
 - The shell mirrors the Business layout: active-space pill and the primary register button live in the sidebar, the account pill and exit button in the top bar; pages do not repeat the register button.

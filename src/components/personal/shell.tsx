@@ -39,7 +39,9 @@ export function PersonalShell({ children }: { children: ReactNode }) {
     location === "/perfil" ||
     location === "/suscripcion" ||
     location === "/recordatorios" ||
-    location === "/ayuda"
+    location === "/ayuda" ||
+    location === "/terminos" ||
+    location === "/privacidad"
       ? "/mas"
       : location;
   // En computadora Análisis tiene su propia entrada; en móvil se llega desde Inicio y Más.
@@ -147,6 +149,10 @@ export function PersonalShell({ children }: { children: ReactNode }) {
                       ? "Recordatorios"
                       : location === "/ayuda"
                         ? "Ayuda"
+                        : location === "/terminos"
+                          ? "Términos"
+                          : location === "/privacidad"
+                            ? "Privacidad"
                       : (sideItems.find((i) => i.to === sidePath)?.label ?? "Personal")}
             </strong>
           </span>
@@ -266,6 +272,10 @@ export function PersonalShell({ children }: { children: ReactNode }) {
               <Sprout size={14} /> Cada menudo cuenta.
             </span>
             <span>Datos de ejemplo · No se guardan al recargar</span>
+            <span className="legal-links">
+              <Link to="/terminos">Términos</Link> y <Link to="/privacidad">Privacidad</Link> /{" "}
+              <a href="mailto:tech@cadamenudo.com">tech@cadamenudo.com</a>
+            </span>
           </footer>
         </main>
       </div>

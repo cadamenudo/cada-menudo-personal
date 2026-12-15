@@ -19,9 +19,11 @@ import { Route as MetasRouteImport } from './routes/metas'
 import { Route as MovimientosRouteImport } from './routes/movimientos'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as PresupuestoRouteImport } from './routes/presupuesto'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as RecordatoriosRouteImport } from './routes/recordatorios'
 import { Route as RegistrarRouteImport } from './routes/registrar'
 import { Route as SuscripcionRouteImport } from './routes/suscripcion'
+import { Route as TerminosRouteImport } from './routes/terminos'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -73,6 +75,11 @@ const PresupuestoRoute = PresupuestoRouteImport.update({
   path: '/presupuesto',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecordatoriosRoute = RecordatoriosRouteImport.update({
   id: '/recordatorios',
   path: '/recordatorios',
@@ -88,6 +95,11 @@ const SuscripcionRoute = SuscripcionRouteImport.update({
   path: '/suscripcion',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TerminosRoute = TerminosRouteImport.update({
+  id: '/terminos',
+  path: '/terminos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -100,9 +112,11 @@ export interface FileRoutesByFullPath {
   '/movimientos': typeof MovimientosRoute
   '/perfil': typeof PerfilRoute
   '/presupuesto': typeof PresupuestoRoute
+  '/privacidad': typeof PrivacidadRoute
   '/recordatorios': typeof RecordatoriosRoute
   '/registrar': typeof RegistrarRoute
   '/suscripcion': typeof SuscripcionRoute
+  '/terminos': typeof TerminosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -115,9 +129,11 @@ export interface FileRoutesByTo {
   '/movimientos': typeof MovimientosRoute
   '/perfil': typeof PerfilRoute
   '/presupuesto': typeof PresupuestoRoute
+  '/privacidad': typeof PrivacidadRoute
   '/recordatorios': typeof RecordatoriosRoute
   '/registrar': typeof RegistrarRoute
   '/suscripcion': typeof SuscripcionRoute
+  '/terminos': typeof TerminosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -131,9 +147,11 @@ export interface FileRoutesById {
   '/movimientos': typeof MovimientosRoute
   '/perfil': typeof PerfilRoute
   '/presupuesto': typeof PresupuestoRoute
+  '/privacidad': typeof PrivacidadRoute
   '/recordatorios': typeof RecordatoriosRoute
   '/registrar': typeof RegistrarRoute
   '/suscripcion': typeof SuscripcionRoute
+  '/terminos': typeof TerminosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -148,9 +166,11 @@ export interface FileRouteTypes {
     | '/movimientos'
     | '/perfil'
     | '/presupuesto'
+    | '/privacidad'
     | '/recordatorios'
     | '/registrar'
     | '/suscripcion'
+    | '/terminos'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -163,9 +183,11 @@ export interface FileRouteTypes {
     | '/movimientos'
     | '/perfil'
     | '/presupuesto'
+    | '/privacidad'
     | '/recordatorios'
     | '/registrar'
     | '/suscripcion'
+    | '/terminos'
   id:
     | '__root__'
     | '/'
@@ -178,9 +200,11 @@ export interface FileRouteTypes {
     | '/movimientos'
     | '/perfil'
     | '/presupuesto'
+    | '/privacidad'
     | '/recordatorios'
     | '/registrar'
     | '/suscripcion'
+    | '/terminos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -194,9 +218,11 @@ export interface RootRouteChildren {
   MovimientosRoute: typeof MovimientosRoute
   PerfilRoute: typeof PerfilRoute
   PresupuestoRoute: typeof PresupuestoRoute
+  PrivacidadRoute: typeof PrivacidadRoute
   RecordatoriosRoute: typeof RecordatoriosRoute
   RegistrarRoute: typeof RegistrarRoute
   SuscripcionRoute: typeof SuscripcionRoute
+  TerminosRoute: typeof TerminosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -271,6 +297,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PresupuestoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recordatorios': {
       id: '/recordatorios'
       path: '/recordatorios'
@@ -292,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SuscripcionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terminos': {
+      id: '/terminos'
+      path: '/terminos'
+      fullPath: '/terminos'
+      preLoaderRoute: typeof TerminosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -306,9 +346,11 @@ const rootRouteChildren: RootRouteChildren = {
   MovimientosRoute: MovimientosRoute,
   PerfilRoute: PerfilRoute,
   PresupuestoRoute: PresupuestoRoute,
+  PrivacidadRoute: PrivacidadRoute,
   RecordatoriosRoute: RecordatoriosRoute,
   RegistrarRoute: RegistrarRoute,
   SuscripcionRoute: SuscripcionRoute,
+  TerminosRoute: TerminosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

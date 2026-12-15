@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { ArrowUpRight, CircleCheck, Mail, MessageCircle } from "lucide-react";
@@ -177,6 +177,17 @@ function Help() {
             </div>
           </form>
         )}
+      </section>
+      <section className="panel help-legal" aria-labelledby="legal-title">
+        <h2 id="legal-title">Legal</h2>
+        <div>
+          <Link to="/terminos" className="text-link">
+            Términos y condiciones
+          </Link>
+          <Link to="/privacidad" className="text-link">
+            Política de privacidad
+          </Link>
+        </div>
       </section>
     </>
   );

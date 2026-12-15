@@ -1,4 +1,5 @@
 # Propuesta navegable Cada Menudo Personal
+- [x] Parte legal: Términos y Privacidad vigentes de cadamenudo.com en páginas propias, enlazadas en Ayuda y en el pie.
 - [x] Ayuda como en Business (WhatsApp y correo de atención) con «Tu opinión cuenta»: los comentarios se guardan y avisan al dueño del proyecto.
 - [ ] Aviso de comentarios directo a tech@cadamenudo.com: necesita verificar el dominio de correo.
 - [x] Recordatorios: lista de Vencidos, Hoy y Próximos con crear, editar, repetir, completar y «Registrar pago»; conectada con Inicio y la campana.

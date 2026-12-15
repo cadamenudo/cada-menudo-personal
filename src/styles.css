@@ -3969,3 +3969,44 @@ button.budget-head {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Legal: enlaces del pie, bloque en Ayuda y documentos */
+.legal-links a {
+  color: var(--primary);
+}
+.help-legal {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.help-legal > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+.legal-doc {
+  max-width: 860px;
+  line-height: 1.75;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.legal-doc h2 {
+  font-size: 16px;
+  margin: 26px 0 8px;
+}
+.legal-doc h3 {
+  font-size: 14px;
+  margin: 18px 0 6px;
+}
+.legal-doc p {
+  color: var(--muted-foreground);
+  margin: 0 0 8px;
+}
+@media (max-width: 760px) {
+  .legal-links {
+    display: block;
+  }
+}

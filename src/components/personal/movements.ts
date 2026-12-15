@@ -30,3 +30,22 @@ export function groupByCategory<T extends Row>(rows: T[]): MovementGroup<T>[] {
       kinds.indexOf(a.kind) - kinds.indexOf(b.kind) || a.category.localeCompare(b.category, "es"),
   );
 }
+
+/**
+ * Las subcategorías que más se usan de un tipo, para ofrecerlas primero al registrar.
+ * Si aún hay pocas usadas, se completa con las primeras de la lista.
+ */
+export function frequentSubs<O extends { subcategory: string }>(
+  movements: { type: Kind; subcategory: string }[],
+  options: O[],
+  kind: Kind,
+  limit = 5,
+): O[] {
+  const uses = new Map<string, number>();
+  for (const m of movements)
+    if (m.type === kind) uses.set(m.subcategory, (uses.get(m.subcategory) ?? 0) + 1);
+  const used = options
+    .filter((o) => uses.has(o.subcategory))
+    .sort((a, b) => (uses.get(b.subcategory) ?? 0) - (uses.get(a.subcategory) ?? 0));
+  return [...used, ...options.filter((o) => !uses.has(o.subcategory))].slice(0, limit);
+}

@@ -16,7 +16,7 @@ import { PageHeading } from "@/components/personal/shell";
 import { pageHead, useDemo, validAmount } from "@/components/personal/demo";
 import { availableCategories, type Kind } from "@/components/personal/categories";
 import { parseDictation, receiptProblem } from "@/components/personal/dictation";
-type Step = "elegir" | "dictar" | "datos";
+import { frequentSubs } from "@/components/personal/movements";
 type Listener = {
   lang: string;
   onresult: ((e: unknown) => void) | null;
@@ -36,17 +36,22 @@ export const Route = createFileRoute("/registrar")({
   component: Register,
 });
 function Register() {
-  const { add, categories } = useDemo();
+  const { add, categories, movements } = useDemo();
   const [type, setType] = useState<Kind>("gasto");
   const [amount, setAmount] = useState("");
   const [name, setName] = useState("");
   const [chosen, setChosen] = useState("");
-  const options = availableCategories(categories, type).flatMap((c) =>
+  const [showAll, setShowAll] = useState(false);
+  const groups = availableCategories(categories, type);
+  const options = groups.flatMap((c) =>
     c.subs.map((s) => ({ id: s.id, category: c.name, subcategory: s.name })),
   );
-  const choice = options.find((o) => o.id === chosen) ?? options[0];
+  // Las más usadas van como botones; si se eligió otra desde «Ver todas», se suma a la fila.
+  const frequent = frequentSubs(movements, options, type);
+  const choice = options.find((o) => o.id === chosen) ?? frequent[0];
+  const chips = choice && !frequent.includes(choice) ? [...frequent, choice] : frequent;
   const [done, setDone] = useState(false);
-  const [step, setStep] = useState<Step>("elegir");
+  const [dictating, setDictating] = useState(false);
   const [phrase, setPhrase] = useState("");
   const [listening, setListening] = useState(false);
   const [receipt, setReceipt] = useState<{ name: string; url: string } | null>(null);
@@ -54,7 +59,6 @@ function Register() {
   const [hint, setHint] = useState<string | null>(null);
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
-  const attach = useRef<HTMLInputElement>(null);
   const pickReceipt = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -63,12 +67,9 @@ function Register() {
     setProblem(issue);
     if (issue) return;
     setReceipt({ name: file.name, url: URL.createObjectURL(file) });
-    if (step === "elegir") {
-      setHint(
-        "Recibo adjuntado. En la app, Cada Menudo lo leería y rellenaría estos datos por ti; en esta propuesta complétalos tú.",
-      );
-      setStep("datos");
-    }
+    setHint(
+      "Recibo adjuntado. En la app, Cada Menudo lo leería y rellenaría estos datos por ti; en esta propuesta complétalos tú.",
+    );
   };
   const listen = () => {
     const Recognition = speech();
@@ -90,7 +91,7 @@ function Register() {
     setName(result.name);
     setChosen(result.subId ?? "");
     setHint("Rellenamos los datos con lo que dijiste. Revísalos antes de guardar.");
-    setStep("datos");
+    setDictating(false);
   };
   const restart = () => {
     setDone(false);
@@ -100,37 +101,9 @@ function Register() {
     setReceipt(null);
     setProblem(null);
     setHint(null);
-    setStep("elegir");
+    setDictating(false);
+    setShowAll(false);
   };
-  const fileInputs = (
-    <>
-      <input
-        ref={camera}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        hidden
-        aria-label="Tomar foto del recibo"
-        onChange={pickReceipt}
-      />
-      <input
-        ref={gallery}
-        type="file"
-        accept="image/*,application/pdf"
-        hidden
-        aria-label="Elegir recibo de la galería"
-        onChange={pickReceipt}
-      />
-      <input
-        ref={attach}
-        type="file"
-        accept="image/*,application/pdf"
-        hidden
-        aria-label="Adjuntar recibo"
-        onChange={pickReceipt}
-      />
-    </>
-  );
   return (
     <>
       <PageHeading
@@ -157,90 +130,13 @@ function Register() {
               Registrar otro
             </button>
           </div>
-        ) : step === "elegir" ? (
-          <div className="register-choose">
-            <p className="step-label">Paso 1 de 2 · Cómo quieres registrarlo</p>
-            <div className="step-bar" aria-hidden="true">
-              <span style={{ width: "50%" }} />
-            </div>
-            <h2>¿Quieres que Cada Menudo lo haga por ti?</h2>
-            <button className="choose-option wide" onClick={() => setStep("dictar")}>
-              <Mic size={22} />
-              <span>
-                <strong>Dictar</strong>
-                <small>Habla y completaremos los datos.</small>
-              </span>
-            </button>
-            <div className="choose-pair">
-              <button className="choose-option" onClick={() => camera.current?.click()}>
-                <Camera size={20} /> <strong>Cámara</strong>
-              </button>
-              <button className="choose-option" onClick={() => gallery.current?.click()}>
-                <Images size={20} /> <strong>Galería</strong>
-              </button>
-            </div>
-            <button
-              className="button outline full"
-              onClick={() => {
-                setHint(null);
-                setStep("datos");
-              }}
-            >
-              No, prefiero hacerlo manual
-            </button>
-            {problem && <p className="form-warning">{problem}</p>}
-            <p className="choose-note">
-              Sube tu recibo o dicta tu movimiento y rellenamos los datos. Luego podrás revisar y
-              editar antes de guardar.
-            </p>
-            {fileInputs}
-          </div>
-        ) : step === "dictar" ? (
-          <form
-            className="register-choose"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (phrase.trim()) useDictation();
-            }}
-          >
-            <p className="step-label">Paso 1 de 2 · Dictar</p>
-            <div className="step-bar" aria-hidden="true">
-              <span style={{ width: "50%" }} />
-            </div>
-            <h2>Cuéntanos qué pasó</h2>
-            <label className="form-label">
-              Di o escribe tu movimiento
-              <textarea
-                rows={3}
-                maxLength={200}
-                placeholder="Por ejemplo: Gasté 25 dólares en gasolina"
-                value={phrase}
-                onChange={(e) => setPhrase(e.target.value)}
-              />
-            </label>
-            {typeof window !== "undefined" && speech() ? (
-              <button type="button" className="button outline full" onClick={listen}>
-                <Mic size={18} /> {listening ? "Escuchando…" : "Hablar"}
-              </button>
-            ) : (
-              <p className="choose-note">
-                Este navegador no permite dictar por voz; escribe la frase y seguimos.
-              </p>
-            )}
-            <button type="submit" className="button primary full" disabled={!phrase.trim()}>
-              Continuar
-            </button>
-            <button type="button" className="cancel-link" onClick={() => setStep("elegir")}>
-              Volver
-            </button>
-          </form>
         ) : (
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (validAmount(amount) && name.trim() && choice) {
+              if (validAmount(amount) && choice) {
                 add({
-                  name: name.trim(),
+                  name: name.trim() || choice.subcategory,
                   amount: Number(amount),
                   category: choice.category,
                   subcategory: choice.subcategory,
@@ -251,16 +147,96 @@ function Register() {
               }
             }}
           >
-            <p className="step-label">Paso 2 de 2 · Revisa y guarda</p>
-            <div className="step-bar" aria-hidden="true">
-              <span style={{ width: "100%" }} />
+            <div className="quick-fill">
+              <span>Que Cada Menudo lo rellene:</span>
+              <div>
+                <button
+                  type="button"
+                  aria-pressed={dictating}
+                  className={dictating ? "selected" : ""}
+                  onClick={() => setDictating(!dictating)}
+                >
+                  <Mic size={17} /> Dictar
+                </button>
+                <button type="button" onClick={() => camera.current?.click()}>
+                  <Camera size={17} /> Foto
+                </button>
+                <button type="button" onClick={() => gallery.current?.click()}>
+                  <Images size={17} /> Galería
+                </button>
+              </div>
             </div>
-            <h2>Nuevo movimiento</h2>
+            <input
+              ref={camera}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              hidden
+              aria-label="Tomar foto del recibo"
+              onChange={pickReceipt}
+            />
+            <input
+              ref={gallery}
+              type="file"
+              accept="image/*,application/pdf"
+              hidden
+              aria-label="Elegir recibo de la galería"
+              onChange={pickReceipt}
+            />
+            {dictating && (
+              <div className="dictate-box">
+                <label className="form-label">
+                  Di o escribe tu movimiento
+                  <textarea
+                    rows={2}
+                    maxLength={200}
+                    placeholder="Por ejemplo: Gasté 25 dólares en gasolina"
+                    value={phrase}
+                    onChange={(e) => setPhrase(e.target.value)}
+                  />
+                </label>
+                <div className="dictate-actions">
+                  {speech() && (
+                    <button type="button" className="button outline" onClick={listen}>
+                      <Mic size={17} /> {listening ? "Escuchando…" : "Hablar"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="button primary"
+                    disabled={!phrase.trim()}
+                    onClick={useDictation}
+                  >
+                    Rellenar datos
+                  </button>
+                </div>
+              </div>
+            )}
+            {problem && <p className="form-warning">{problem}</p>}
             {hint && (
               <p className="form-note">
                 <Info size={17} /> {hint}
               </p>
             )}
+            <label className="form-label amount-label">
+              ¿Cuánto?
+              <div className="amount-input big">
+                <span>$</span>
+                <input
+                  aria-label="Importe"
+                  type="number"
+                  inputMode="decimal"
+                  min="0.01"
+                  step="0.01"
+                  required
+                  autoFocus
+                  placeholder="0.00"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+                <span>USD</span>
+              </div>
+            </label>
             <div className="type-options">
               {(
                 [
@@ -277,63 +253,93 @@ function Register() {
                   onClick={() => {
                     setType(o.value);
                     setChosen("");
+                    setShowAll(false);
                   }}
                 >
                   <o.icon size={20} /> {o.label}
                 </button>
               ))}
             </div>
+            <div className="category-field">
+              <span className="receipt-title">Categoría</span>
+              {choice ? (
+                <>
+                  <div className="chip-list" role="group" aria-label="Categorías más usadas">
+                    {chips.map((o) => (
+                      <button
+                        key={o.id}
+                        type="button"
+                        aria-pressed={o.id === choice.id}
+                        className={o.id === choice.id ? "selected" : ""}
+                        title={o.category}
+                        onClick={() => setChosen(o.id)}
+                      >
+                        {o.subcategory}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className="more"
+                      aria-expanded={showAll}
+                      onClick={() => setShowAll(!showAll)}
+                    >
+                      {showAll ? "Ocultar lista" : "Ver todas"}
+                    </button>
+                  </div>
+                  {showAll && (
+                    <select
+                      aria-label="Todas las categorías"
+                      value={choice.id}
+                      onChange={(e) => {
+                        setChosen(e.target.value);
+                        setShowAll(false);
+                      }}
+                    >
+                      {groups.map((c) => (
+                        <optgroup key={c.id} label={c.name}>
+                          {c.subs.map((sub) => (
+                            <option key={sub.id} value={sub.id}>
+                              {sub.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                  )}
+                  <small>
+                    Se guardará en «{choice.category}».{" "}
+                    <Link to="/categorias" search={{ tipo: type }} className="text-link">
+                      Administrar mis categorías
+                    </Link>
+                  </small>
+                </>
+              ) : (
+                <>
+                  <span className="form-warning">
+                    No tienes categorías encendidas de este tipo.
+                  </span>
+                  <Link to="/categorias" search={{ tipo: type }} className="text-link">
+                    Administrar mis categorías
+                  </Link>
+                </>
+              )}
+            </div>
             <label className="form-label">
-              ¿Cuánto?
-              <div className="amount-input">
-                <span>$</span>
-                <input
-                  aria-label="Importe"
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  required
-                  placeholder="0.00"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                />
-                <span>USD</span>
-              </div>
-            </label>
-            <label className="form-label">
-              ¿En qué?
+              Nota (opcional)
               <input
-                required
                 maxLength={100}
-                placeholder="Por ejemplo, compra del supermercado"
+                placeholder={
+                  choice
+                    ? `Si la dejas vacía, se llamará «${choice.subcategory}»`
+                    : "Añade una nota"
+                }
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
             </label>
-            <label className="form-label">
-              Categoría
-              {choice ? (
-                <select value={choice.id} onChange={(e) => setChosen(e.target.value)}>
-                  {availableCategories(categories, type).map((c) => (
-                    <optgroup key={c.id} label={c.name}>
-                      {c.subs.map((sub) => (
-                        <option key={sub.id} value={sub.id}>
-                          {sub.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              ) : (
-                <span className="form-warning">No tienes categorías encendidas de este tipo.</span>
-              )}
-              <Link to="/categorias" search={{ tipo: type }} className="text-link">
-                Administrar mis categorías
-              </Link>
-            </label>
-            <div className="receipt-field">
-              <span className="receipt-title">Recibo (opcional)</span>
-              {receipt ? (
+            {receipt && (
+              <div className="receipt-field">
+                <span className="receipt-title">Recibo</span>
                 <div className="receipt-chip">
                   <Paperclip size={16} />
                   <a href={receipt.url} target="_blank" rel="noreferrer">
@@ -343,27 +349,14 @@ function Register() {
                     <X size={15} />
                   </button>
                 </div>
-              ) : (
-                <button
-                  type="button"
-                  className="button outline"
-                  onClick={() => attach.current?.click()}
-                >
-                  <Paperclip size={17} /> Adjuntar recibo
-                </button>
-              )}
-              {problem && <p className="form-warning">{problem}</p>}
-              {fileInputs}
-            </div>
-            <p className="form-note">
-              <Info size={17} /> Se añadirá como un movimiento de hoy, solo en esta propuesta.
-            </p>
+              </div>
+            )}
             <button type="submit" className="button primary full" disabled={!choice}>
               Añadir movimiento de ejemplo
             </button>
-            <button type="button" className="cancel-link" onClick={() => setStep("elegir")}>
-              Elegir otra forma de registrar
-            </button>
+            <p className="form-note">
+              <Info size={17} /> Se añadirá como un movimiento de hoy, solo en esta propuesta.
+            </p>
           </form>
         )}
       </section>

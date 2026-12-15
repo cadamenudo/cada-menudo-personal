@@ -52,7 +52,9 @@ export function PersonalShell({ children }: { children: ReactNode }) {
   const search = useSearch({ strict: false });
   const navigate = useNavigate();
   const who =
-    personFilter(search.persona, people) ?? (canShare ? EVERYONE : (people[0]?.id ?? EVERYONE));
+    people.length === 1
+      ? (people[0]?.id ?? ME)
+      : personFilter(search.persona, people) ?? (canShare ? EVERYONE : (people[0]?.id ?? EVERYONE));
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   return (
@@ -79,13 +81,13 @@ export function PersonalShell({ children }: { children: ReactNode }) {
                 })
               }
             >
-              {canShare && <option value={EVERYONE}>Toda la familia</option>}
+              {canShare && people.length > 1 && <option value={EVERYONE}>Toda la familia</option>}
               {people.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
               ))}
-              {canShare && <option value={SHARED}>Compartido</option>}
+              {canShare && people.length > 1 && <option value={SHARED}>Compartido</option>}
             </select>
             <ChevronDown size={17} />
           </span>

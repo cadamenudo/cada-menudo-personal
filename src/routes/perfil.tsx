@@ -9,9 +9,15 @@ export const Route = createFileRoute("/perfil")({
   component: Profile,
 });
 function Profile() {
-  const { family, me, sharing } = useDemo();
+  const { me } = useDemo();
+  return <ProfileForm key={me} />;
+}
+function ProfileForm() {
+  const { family, me, sharing, rename } = useDemo();
   const person = family.find((p) => p.id === me);
-  const [name, setName] = useState("Carla Méndez");
+  const [name, setName] = useState<string | null>(null);
+  const currentName = name ?? person?.name ?? "Yo";
+  const nameTaken = family.some((p) => p.id !== me && p.name.toLowerCase() === currentName.trim().toLowerCase());
   const [email, setEmail] = useState("carla@ejemplo.com");
   const [phone, setPhone] = useState("");
   const [saved, setSaved] = useState(false);
@@ -36,12 +42,14 @@ function Profile() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (!currentName.trim() || nameTaken) return;
+            rename(me, currentName);
             setSaved(true);
           }}
         >
           <label className="form-label">
             Nombre
-            <input required maxLength={60} value={name} onChange={edit(setName)} />
+            <input required maxLength={30} value={currentName} onChange={edit(setName)} />
           </label>
           <label className="form-label">
             Correo
@@ -67,7 +75,8 @@ function Profile() {
               <dd>Se cambia desde aquí en la versión con cuentas</dd>
             </div>
           </dl>
-          <button type="submit" className="button primary">
+          {nameTaken && <p className="form-warning">Ya hay una persona con ese nombre.</p>}
+          <button type="submit" className="button primary" disabled={!currentName.trim() || nameTaken}>
             Guardar cambios
           </button>
           {saved && (

@@ -11,6 +11,7 @@ import { MONTHS, TODAY } from "./periods";
 import { initialBudgets, type Budgets } from "./budgets";
 import {
   initialPeople,
+  renamePerson,
   ME,
   SHARED,
   visiblePeople,
@@ -121,6 +122,7 @@ type Demo = {
   setSharing: (sharing: Sharing) => void;
   setAccess: (id: string, access: Access, contact?: string) => void;
   addPerson: (name: string, relation: Relation, age?: number) => void;
+  rename: (id: string, name: string) => void;
   /** Quita a la persona; sus movimientos pasan a «compartido». */
   removePerson: (id: string) => void;
 };
@@ -147,6 +149,7 @@ const DemoContext = createContext<Demo>({
   setSharing: () => {},
   setAccess: () => {},
   addPerson: () => {},
+  rename: () => {},
   removePerson: () => {},
 });
 export function DemoProvider({ children }: { children: ReactNode }) {
@@ -232,6 +235,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
               ...(age === undefined ? {} : { age }),
             },
           ]),
+        rename: (id, name) => setPeople((prev) => renamePerson(prev, id, name)),
         removePerson: (id) => {
           if (id === ME) return;
           setPeople((prev) => prev.filter((p) => p.id !== id));

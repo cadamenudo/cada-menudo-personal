@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, ChevronRight, Info, KeyRound, Trash2, UserPlus } from "lucide-react";
+import { ArrowLeft, ChevronRight, Info, KeyRound, Pencil, Trash2, UserPlus } from "lucide-react";
 import { PageHeading } from "@/components/personal/shell";
 import { pageHead, useDemo } from "@/components/personal/demo";
 import { TODAY } from "@/components/personal/periods";
@@ -64,6 +64,7 @@ function Family() {
     setAccess,
     setViewer,
     addPerson,
+    rename,
     removePerson,
   } = useDemo();
   const [name, setName] = useState("");
@@ -73,6 +74,9 @@ function Family() {
   const [inviting, setInviting] = useState("");
   const [contact, setContact] = useState("");
   const [choice, setChoice] = useState<Sharing>("todo");
+  const [editing, setEditing] = useState("");
+  const [editedName, setEditedName] = useState("");
+  const nameTaken = family.some((p) => p.id !== editing && p.name.toLowerCase() === editedName.trim().toLowerCase());
   // Solo el titular da y quita accesos; la pareja que comparte todo también añade personas.
   const owner = me === ME;
   const viewer = family.find((p) => p.id === me);
@@ -162,14 +166,27 @@ function Family() {
                       <ChevronRight size={18} />
                     </Link>
                   )}
-                {person && p.id !== ME && owner && (
+                {person && owner && (
                   <div className="family-actions">
-                    {person.access === "perfil" && canHaveAccess(person) && inviting !== p.id && (
+                    <button
+                      className="button outline"
+                      aria-label={`Cambiar nombre de ${p.name}`}
+                      onClick={() => {
+                        setEditing(p.id);
+                        setEditedName(p.name);
+                        setInviting("");
+                        setRemoving("");
+                      }}
+                    >
+                      <Pencil size={14} /> Cambiar nombre
+                    </button>
+                    {p.id !== ME && person.access === "perfil" && canHaveAccess(person) && inviting !== p.id && (
                       <button
                         className="button outline"
                         aria-label={`Dar acceso a ${p.name}`}
                         onClick={() => {
                           setInviting(p.id);
+                          setEditing("");
                           setRemoving("");
                           setContact(person.contact ?? "");
                           setChoice(sharing);
@@ -195,7 +212,7 @@ function Family() {
                         </button>
                       </>
                     )}
-                    {person.access === "activo" && (
+                    {p.id !== ME && person.access === "activo" && (
                       <>
                         <button className="button outline" onClick={() => setViewer(p.id)}>
                           Ver como {p.name}
@@ -224,6 +241,24 @@ function Family() {
                     <span className="row-action-space" aria-hidden="true" />
                   )}
                 </div>
+                {editing === p.id && (
+                  <form className="row-form access-form" onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!editedName.trim() || nameTaken) return;
+                    rename(p.id, editedName);
+                    setEditing("");
+                  }}>
+                    <label className="form-label">
+                      Nuevo nombre de {p.name}
+                      <input required maxLength={30} value={editedName} onChange={(e) => setEditedName(e.target.value)} />
+                    </label>
+                    {nameTaken && <p className="form-warning">Ya hay una persona con ese nombre.</p>}
+                    <div className="row-form-actions">
+                      <button className="button primary" disabled={!editedName.trim() || nameTaken}>Guardar nombre</button>
+                      <button type="button" className="button outline" onClick={() => setEditing("")}>Cancelar</button>
+                    </div>
+                  </form>
+                )}
                 {person && inviting === p.id && person.access === "perfil" && (
                   <form
                     className="row-form access-form"

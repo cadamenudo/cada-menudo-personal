@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   forPerson,
   initialPeople,
+  renamePerson,
   canHaveAccess,
   ME,
   personFilter,
@@ -27,6 +28,17 @@ const family: Person[] = [
   { id: "hijo", name: "Hijo", relation: "hijo", access: "perfil", age: 16 },
 ];
 describe("personas", () => {
+  it("permite cambiar el nombre del dueño y familiares sin cambiar su identidad ni acceso", () => {
+    const renamed = renamePerson(renamePerson(family, ME, " Luis "), "pareja", "Ana");
+    expect(renamed[0]).toEqual({ ...family[0], name: "Luis" });
+    expect(renamed[1]).toEqual({ ...family[1], name: "Ana" });
+    expect(personFromText("Compra para Ana", renamed)).toBe("pareja");
+  });
+  it("no admite nombres vacíos, demasiado largos o repetidos", () => {
+    for (const name of [" ", "a".repeat(31), " pareja "]) {
+      expect(renamePerson(family, ME, name)).toBe(family);
+    }
+  });
   it("empieza solo con el dueño, sin familiares precargados", () => {
     expect(initialPeople).toEqual([
       { id: ME, name: "Yo", relation: "titular", access: "activo" },

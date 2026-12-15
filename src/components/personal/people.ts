@@ -33,6 +33,13 @@ export const initialPeople: Person[] = [
   { id: ME, name: "Yo", relation: "titular", access: "activo" },
 ];
 
+/** Cambia solo el nombre, conservando la identidad, los movimientos y el acceso. */
+export function renamePerson(people: Person[], id: string, value: string): Person[] {
+  const name = value.trim();
+  if (!name || name.length > 30 || people.some((p) => p.id !== id && p.name.toLowerCase() === name.toLowerCase())) return people;
+  return people.map((p) => p.id === id ? { ...p, name } : p);
+}
+
 /** Puede tener acceso propio la pareja, y un hijo desde los 15 años. */
 export const canHaveAccess = (p: Person) =>
   p.relation === "pareja" || (p.relation === "hijo" && (p.age ?? 0) >= OWN_ACCESS_AGE);

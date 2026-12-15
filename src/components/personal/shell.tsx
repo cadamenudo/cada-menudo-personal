@@ -3,6 +3,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import personalLogo from "../../assets/personal-logo.png.asset.json";
 import { useDemo } from "./demo";
 import { EVERYONE, ME, personFilter, SHARED } from "./people";
+import { dueLabel, groupReminders, needsAttention } from "./reminders";
+import { TODAY, formatDay } from "./periods";
 import {
   House,
   ArrowLeft,
@@ -35,7 +37,8 @@ export function PersonalShell({ children }: { children: ReactNode }) {
     location === "/analisis" ||
     location === "/familia" ||
     location === "/perfil" ||
-    location === "/suscripcion"
+    location === "/suscripcion" ||
+    location === "/recordatorios"
       ? "/mas"
       : location;
   // En computadora Análisis tiene su propia entrada; en móvil se llega desde Inicio y Más.
@@ -48,14 +51,21 @@ export function PersonalShell({ children }: { children: ReactNode }) {
   const [panel, setPanel] = useState<"" | "notice" | "account" | "exit" | "space">("");
   const toggle = (name: "notice" | "account" | "exit") => setPanel(panel === name ? "" : name);
   // El selector del menú elige de quién se ve el dinero, como «Negocio activo» en Business.
-  const { people, family, me, setViewer, canShare } = useDemo();
+  const { people, family, me, setViewer, canShare, reminders, money } = useDemo();
+  // La campana cuenta lo vencido y lo de hoy; si no hay nada, enseña lo siguiente.
+  const attention = needsAttention(reminders, TODAY);
+  const noticeRows =
+    attention.length > 0
+      ? attention.slice(0, 3)
+      : groupReminders(reminders, TODAY).proximos.slice(0, 1);
   const viewer = family.find((p) => p.id === me);
   const search = useSearch({ strict: false });
   const navigate = useNavigate();
   const who =
     people.length === 1
       ? (people[0]?.id ?? ME)
-      : personFilter(search.persona, people) ?? (canShare ? EVERYONE : (people[0]?.id ?? EVERYONE));
+      : (personFilter(search.persona, people) ??
+        (canShare ? EVERYONE : (people[0]?.id ?? EVERYONE)));
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   return (
@@ -132,7 +142,9 @@ export function PersonalShell({ children }: { children: ReactNode }) {
                   ? "Presupuesto"
                   : location === "/familia"
                     ? "Mi familia"
-                    : (sideItems.find((i) => i.to === sidePath)?.label ?? "Personal")}
+                    : location === "/recordatorios"
+                      ? "Recordatorios"
+                      : (sideItems.find((i) => i.to === sidePath)?.label ?? "Personal")}
             </strong>
           </span>
           <Link to="/" className="mobile-brand" aria-label="Cada Menudo Personal · Inicio">
@@ -142,11 +154,15 @@ export function PersonalShell({ children }: { children: ReactNode }) {
             <span className="demo-badge">Propuesta navegable</span>
             <button
               className="icon-button"
-              aria-label="Ver notificaciones"
+              aria-label={
+                attention.length > 0
+                  ? `Ver notificaciones: ${attention.length} por atender`
+                  : "Ver notificaciones"
+              }
               onClick={() => toggle("notice")}
             >
               <Bell size={20} />
-              <span className="notification-dot" />
+              {attention.length > 0 && <span className="notification-dot" />}
             </button>
             <button
               className="account-pill"
@@ -187,9 +203,28 @@ export function PersonalShell({ children }: { children: ReactNode }) {
             </button>
             {panel === "notice" ? (
               <>
-                <strong>Todo a su tiempo</strong>
-                <p>Tu próximo pago de internet es el 20 de diciembre.</p>
-                <small>Recordatorio de ejemplo</small>
+                <strong>
+                  {attention.length > 0
+                    ? attention.length === 1
+                      ? "Tienes 1 recordatorio por atender"
+                      : `Tienes ${attention.length} recordatorios por atender`
+                    : "Todo a su tiempo"}
+                </strong>
+                {noticeRows.length === 0 && <p>No tienes recordatorios pendientes.</p>}
+                <ul className="notice-list">
+                  {noticeRows.map((r) => (
+                    <li key={r.id}>
+                      <span>{r.title}</span>
+                      <small>
+                        {formatDay(r.date)} · {dueLabel(r.date, TODAY)}
+                        {r.amount !== null && ` · ${money(r.amount)}`}
+                      </small>
+                    </li>
+                  ))}
+                </ul>
+                <Link to="/recordatorios" className="text-link" onClick={() => setPanel("")}>
+                  Ver recordatorios
+                </Link>
               </>
             ) : panel === "space" ? (
               <>
@@ -274,7 +309,7 @@ export function SectionLink({
   to,
   children,
 }: {
-  to: "/" | "/movimientos" | "/metas" | "/mas" | "/presupuesto" | "/analisis";
+  to: "/" | "/movimientos" | "/metas" | "/mas" | "/presupuesto" | "/analisis" | "/recordatorios";
   children: ReactNode;
 }) {
   return (

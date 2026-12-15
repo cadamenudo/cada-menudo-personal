@@ -15,7 +15,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { PageHeading } from "@/components/personal/shell";
-import { pageHead, useDemo } from "@/components/personal/demo";
+import { pageHead } from "@/components/personal/demo";
 export const Route = createFileRoute("/mas")({
   head: () =>
     pageHead(
@@ -25,15 +25,8 @@ export const Route = createFileRoute("/mas")({
   component: More,
 });
 function More() {
-  const { money } = useDemo();
   const [selected, setSelected] = useState("");
   const options = [
-    {
-      name: "Recordatorios",
-      description: "Los próximos pagos, sin tenerlos en la cabeza.",
-      icon: CalendarDays,
-      detail: `Internet de casa · 20 de diciembre · ${money(45)}. En la versión funcional podrás crear y ajustar tus recordatorios.`,
-    },
     {
       name: "Ayuda",
       description: "Estamos para acompañarte.",
@@ -107,6 +100,16 @@ function More() {
           <div>
             <h2>Suscripción</h2>
             <p>Tu membresía, tu forma de pago y quién la usa.</p>
+          </div>
+          <ChevronRight size={20} />
+        </Link>
+        <Link to="/recordatorios" className="panel more-option">
+          <span className="movement-icon">
+            <CalendarDays size={24} />
+          </span>
+          <div>
+            <h2>Recordatorios</h2>
+            <p>Tus pagos y pendientes, sin tenerlos en la cabeza.</p>
           </div>
           <ChevronRight size={20} />
         </Link>

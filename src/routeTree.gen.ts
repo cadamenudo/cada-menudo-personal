@@ -18,6 +18,7 @@ import { Route as MetasRouteImport } from './routes/metas'
 import { Route as MovimientosRouteImport } from './routes/movimientos'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as PresupuestoRouteImport } from './routes/presupuesto'
+import { Route as RecordatoriosRouteImport } from './routes/recordatorios'
 import { Route as RegistrarRouteImport } from './routes/registrar'
 import { Route as SuscripcionRouteImport } from './routes/suscripcion'
 
@@ -66,6 +67,11 @@ const PresupuestoRoute = PresupuestoRouteImport.update({
   path: '/presupuesto',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecordatoriosRoute = RecordatoriosRouteImport.update({
+  id: '/recordatorios',
+  path: '/recordatorios',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegistrarRoute = RegistrarRouteImport.update({
   id: '/registrar',
   path: '/registrar',
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/movimientos': typeof MovimientosRoute
   '/perfil': typeof PerfilRoute
   '/presupuesto': typeof PresupuestoRoute
+  '/recordatorios': typeof RecordatoriosRoute
   '/registrar': typeof RegistrarRoute
   '/suscripcion': typeof SuscripcionRoute
 }
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/movimientos': typeof MovimientosRoute
   '/perfil': typeof PerfilRoute
   '/presupuesto': typeof PresupuestoRoute
+  '/recordatorios': typeof RecordatoriosRoute
   '/registrar': typeof RegistrarRoute
   '/suscripcion': typeof SuscripcionRoute
 }
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/movimientos': typeof MovimientosRoute
   '/perfil': typeof PerfilRoute
   '/presupuesto': typeof PresupuestoRoute
+  '/recordatorios': typeof RecordatoriosRoute
   '/registrar': typeof RegistrarRoute
   '/suscripcion': typeof SuscripcionRoute
 }
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/movimientos'
     | '/perfil'
     | '/presupuesto'
+    | '/recordatorios'
     | '/registrar'
     | '/suscripcion'
   fileRoutesByTo: FileRoutesByTo
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/movimientos'
     | '/perfil'
     | '/presupuesto'
+    | '/recordatorios'
     | '/registrar'
     | '/suscripcion'
   id:
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/movimientos'
     | '/perfil'
     | '/presupuesto'
+    | '/recordatorios'
     | '/registrar'
     | '/suscripcion'
   fileRoutesById: FileRoutesById
@@ -169,6 +181,7 @@ export interface RootRouteChildren {
   MovimientosRoute: typeof MovimientosRoute
   PerfilRoute: typeof PerfilRoute
   PresupuestoRoute: typeof PresupuestoRoute
+  RecordatoriosRoute: typeof RecordatoriosRoute
   RegistrarRoute: typeof RegistrarRoute
   SuscripcionRoute: typeof SuscripcionRoute
 }
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PresupuestoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recordatorios': {
+      id: '/recordatorios'
+      path: '/recordatorios'
+      fullPath: '/recordatorios'
+      preLoaderRoute: typeof RecordatoriosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/registrar': {
       id: '/registrar'
       path: '/registrar'
@@ -265,6 +285,7 @@ const rootRouteChildren: RootRouteChildren = {
   MovimientosRoute: MovimientosRoute,
   PerfilRoute: PerfilRoute,
   PresupuestoRoute: PresupuestoRoute,
+  RecordatoriosRoute: RecordatoriosRoute,
   RegistrarRoute: RegistrarRoute,
   SuscripcionRoute: SuscripcionRoute,
 }

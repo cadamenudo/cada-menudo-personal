@@ -19,6 +19,15 @@ import {
   type Contribution,
 } from "./goals";
 import {
+  initialReminders,
+  makeReminder,
+  complete,
+  reopen,
+  paymentMovement,
+  type Reminder,
+  type ReminderInput,
+} from "./reminders";
+import {
   initialPeople,
   renamePerson,
   ME,
@@ -120,6 +129,15 @@ type Demo = {
   goals: Goal[];
   addGoal: (input: GoalInput) => void;
   addContribution: (id: string, input: Omit<Contribution, "id">) => void;
+  reminders: Reminder[];
+  /** Crea un recordatorio o, con id, guarda los cambios de uno existente. */
+  saveReminder: (input: ReminderInput, id?: string) => void;
+  removeReminder: (id: string) => void;
+  /** Marca una tarea como hecha; si se repite, pasa a su siguiente fecha. */
+  completeReminder: (id: string) => void;
+  reopenReminder: (id: string) => void;
+  /** Registra el gasto del pago una sola vez y completa el recordatorio. */
+  payReminder: (id: string) => void;
   movements: Movement[];
   add: (m: Omit<Movement, "id" | "date">) => void;
   update: (id: number, changes: MovementEdit) => void;
@@ -159,6 +177,12 @@ const DemoContext = createContext<Demo>({
   goals: initialGoals,
   addGoal: () => {},
   addContribution: () => {},
+  reminders: initialReminders,
+  saveReminder: () => {},
+  removeReminder: () => {},
+  completeReminder: () => {},
+  reopenReminder: () => {},
+  payReminder: () => {},
   movements: initialMovements,
   add: () => {},
   update: () => {},
@@ -187,6 +211,7 @@ const DemoContext = createContext<Demo>({
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [allGoals, setGoals] = useState(initialGoals);
   const [allMovements, setMovements] = useState(initialMovements);
+  const [allReminders, setReminders] = useState(initialReminders);
   const [categories, setCategories] = useState(initialCategories);
   const [budgets, setBudgets] = useState(initialBudgets);
   const [family, setPeople] = useState(initialPeople);
@@ -198,6 +223,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const currency = currencyFor(currencyByViewer[me] ?? "USD");
   const people = visiblePeople(family, me, sharing);
   const movements = visibleTo(allMovements, me, family, sharing);
+  const reminders = visibleTo(allReminders, me, family, sharing);
+  const mapReminder = (id: string, fn: (r: Reminder) => Reminder) => {
+    if (reminders.some((r) => r.id === id))
+      setReminders((prev) => prev.map((r) => (r.id === id ? fn(r) : r)));
+  };
   return (
     <DemoContext.Provider
       value={{
@@ -220,6 +250,33 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           if (!allowed) return;
           const contribution = { ...input, id: crypto.randomUUID() };
           setGoals((prev) => prev.map((g) => (g.id === id ? contribute(g, contribution) : g)));
+        },
+        reminders,
+        saveReminder: (input, id) => {
+          const allowed =
+            people.some((p) => p.id === input.person) ||
+            (input.person === SHARED && family.find((p) => p.id === me)?.relation !== "hijo");
+          if (!allowed) return;
+          if (id === undefined) {
+            const created = makeReminder(input, crypto.randomUUID());
+            if (created) setReminders((prev) => [...prev, created]);
+            return;
+          }
+          const checked = makeReminder(input, id);
+          if (checked) mapReminder(id, (r) => ({ ...checked, done: r.done, last: r.last }));
+        },
+        removeReminder: (id) => {
+          if (reminders.some((r) => r.id === id))
+            setReminders((prev) => prev.filter((r) => r.id !== id));
+        },
+        completeReminder: (id) => mapReminder(id, (r) => complete(r, TODAY)),
+        reopenReminder: (id) => mapReminder(id, reopen),
+        payReminder: (id) => {
+          const reminder = reminders.find((r) => r.id === id);
+          const movement = reminder && paymentMovement(reminder);
+          if (!movement) return;
+          setMovements((prev) => [{ ...movement, id: Date.now(), date: TODAY }, ...prev]);
+          mapReminder(id, (r) => complete(r, TODAY));
         },
         movements,
         add: (m) => setMovements((prev) => [{ ...m, id: Date.now(), date: TODAY }, ...prev]),

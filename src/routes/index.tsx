@@ -30,6 +30,7 @@ import {
 import { available, pageHead, useDemo, type Movement } from "@/components/personal/demo";
 import { budgetRows } from "@/components/personal/budgets";
 import { goalProgress } from "@/components/personal/goals";
+import { dueLabel, groupReminders } from "@/components/personal/reminders";
 import { PersonFilter } from "@/components/personal/person";
 import { forPerson, personFilter, personName, type Person } from "@/components/personal/people";
 export const Route = createFileRoute("/")({
@@ -82,7 +83,7 @@ function MovementRows({
   );
 }
 function Home() {
-  const { movements, budgets, people, me, canShare, goals, money } = useDemo();
+  const { movements, budgets, people, me, canShare, goals, money, reminders } = useDemo();
   // El presupuesto siempre es del mes en curso; se muestra la categoría más cerca de su límite.
   const tightest = budgetRows(movements, budgets)[0];
   const search = Route.useSearch();
@@ -91,6 +92,8 @@ function Home() {
   const who = personFilter(search.persona, people);
   const mine = forPerson(movements, who);
   const featuredGoal = forPerson(goals, who)[0];
+  const pending = groupReminders(forPerson(reminders, who), TODAY);
+  const upcoming = [...pending.vencidos, ...pending.hoy, ...pending.proximos].slice(0, 2);
   const progress = featuredGoal ? goalProgress(featuredGoal) : null;
   const rows = mine.filter((m) => inRange(m.date, period));
   const { ingreso: income, gasto: expenses, ahorro: savings } = totals(rows);
@@ -297,18 +300,28 @@ function Home() {
               <h2>Para tener en cuenta</h2>
               <CalendarDays size={19} />
             </div>
-            <div className="reminder">
-              <span className="date-tile">
-                DIC<strong>20</strong>
-              </span>
-              <div>
-                <strong>Internet de casa</strong>
-                <small>En 5 días · Servicios</small>
+            {upcoming.map((r) => (
+              <div className="reminder" key={r.id}>
+                <span className="date-tile">
+                  {monthName(r.date).slice(0, 3).toUpperCase()}
+                  <strong>{Number(r.date.slice(8, 10))}</strong>
+                </span>
+                <div>
+                  <strong>{r.title}</strong>
+                  <small>
+                    {dueLabel(r.date, TODAY)}
+                    {r.category && ` · ${r.category}`}
+                  </small>
+                </div>
+                {r.amount !== null && <strong>{money(r.amount)}</strong>}
               </div>
-              <strong>{money(45)}</strong>
-            </div>
-            <p className="reminder-note">Un recordatorio hoy, una cosa menos mañana.</p>
-            <SectionLink to="/mas">Ver recordatorios</SectionLink>
+            ))}
+            <p className="reminder-note">
+              {upcoming.length > 0
+                ? "Un recordatorio hoy, una cosa menos mañana."
+                : "No tienes recordatorios pendientes."}
+            </p>
+            <SectionLink to="/recordatorios">Ver recordatorios</SectionLink>
           </section>
         </div>
       </div>

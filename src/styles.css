@@ -3658,3 +3658,221 @@ button.budget-head {
     max-height: calc(100dvh - 24px);
   }
 }
+
+/* Recordatorios */
+.reminder + .reminder {
+  margin-top: 12px;
+}
+.notice-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 10px;
+}
+.notice-list span {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.notice-list small {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.reminders-layout {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+.reminders-list {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.reminder-group ul,
+.reminder-done ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.reminder-group .panel-heading {
+  margin-bottom: 6px;
+}
+.reminder-group h2.late {
+  color: var(--destructive);
+}
+.reminder-group h2.today {
+  color: var(--primary);
+}
+.reminder-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  background: var(--background);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.reminder-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.reminder-row:first-child {
+  border-top: 0;
+}
+.reminder-check,
+.reminder-kind {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.reminder-check {
+  color: var(--primary);
+}
+.reminder-check:hover,
+.reminder-check:focus-visible {
+  background: var(--soft-violet);
+}
+.reminder-kind {
+  background: var(--peach);
+  color: var(--peach-ink);
+}
+.reminder-main {
+  text-align: left;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+.reminder-main:hover,
+.reminder-main:focus-visible {
+  background: var(--background);
+}
+.reminder-main strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.reminder-main small {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  overflow-wrap: anywhere;
+}
+.reminder-row.late .reminder-when {
+  color: var(--destructive);
+  font-weight: 600;
+}
+.reminder-repeat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.reminder-amount {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.reminder-row .reminder-pay {
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+.reminder-done summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+}
+.reminder-done li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+}
+.reminder-done li:first-child {
+  margin-top: 12px;
+}
+.reminder-done li strong {
+  display: block;
+  font-size: 13px;
+  text-decoration: line-through;
+  overflow-wrap: anywhere;
+}
+.reminder-done li small {
+  font-size: 11px;
+}
+.reminder-done .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.reminder-summary dl {
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+.reminder-summary dt {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.reminder-summary dd {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.reminder-summary dd.late {
+  color: var(--destructive);
+}
+.reminder-summary dd.reminder-next {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.reminder-form-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.reminder-actions {
+  flex-wrap: wrap;
+}
+.button.outline.danger {
+  color: var(--destructive);
+  margin-right: auto;
+}
+@media (min-width: 1101px) {
+  .reminders-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .reminder-summary {
+    position: sticky;
+    top: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .reminder-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .reminder-row .reminder-pay {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+  .reminder-form-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+.notification-panel > strong {
+  display: block;
+  padding-right: 18px;
+}

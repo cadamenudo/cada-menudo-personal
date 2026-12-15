@@ -1,4 +1,6 @@
 # Propuesta navegable Cada Menudo Personal
+- [x] Recordatorios: lista de Vencidos, Hoy y Próximos con crear, editar, repetir, completar y «Registrar pago»; conectada con Inicio y la campana.
+- [ ] Avisos de recordatorios fuera de la app (correo o mensaje): necesita la versión con cuentas reales.
 - [x] Seleccionar moneda en Perfil con la lista facilitada; actualizar símbolos, formularios, Análisis y Excel sin convertir importes; comprobar computadora/móvil.
 - [x] Mover Añadir categoría arriba y distribuir Perfil y Suscripción en computadora; comprobar móvil.
 - [x] Ajustar Categorías y Presupuesto a computadora y comprobar el regreso desde todas las opciones de Más.

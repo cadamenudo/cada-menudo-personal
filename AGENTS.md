@@ -34,7 +34,7 @@ use the editor.
 - Keep donut title, amount and share in a separate side readout, never inside the ring, so long names cannot distort the chart.
 - Category drill-down/back preserves scroll; never scrollIntoView the list.
 - Goals and contributions live in the demo context with pure rules in `goals.ts`; Metas and Inicio derive the same progress and respect family visibility. Contributions update only the goal, avoiding duplicate savings movements.
-- Root Outlet shares navigation/state; each section has a route. The shell owns the single back-to-Más link for its six child screens.
+- Root Outlet shares navigation/state; each section has a route. The shell owns the single back-to-Más link for every Más child screen.
 - Prototype data lives only in React context and is explicitly labelled as temporary; no live account, website, or repository is changed.
 - Personal uses violet, Business-inspired DM Sans and clear cards; avoid duplicate navigation.
 - Use the uploaded logo at intrinsic proportions for desktop/mobile; favicon is a padded local PNG.
@@ -56,3 +56,4 @@ use the editor.
 
 - Scope account desktop grids to profile/subscription; preserve mobile stacking and access.
 - currencies.ts owns currency symbols and pure formatting; demo context scopes selection per viewer. All UI and Excel use it without conversion.
+- Reminder rules are pure in `reminders.ts`; a reminder with an amount is a payment whose expense is created only by the explicit pay action, so completing never duplicates movements. Inicio, the bell and `/recordatorios` read the same context list.

@@ -2898,11 +2898,13 @@ button.budget-head {
   display: block;
   width: 100%;
   height: auto;
+  outline: none;
 }
 .donut circle {
   stroke: var(--viz);
   cursor: pointer;
   pointer-events: visiblePainted;
+  outline: none;
 }
 .donut circle[aria-pressed="true"],
 .donut circle:focus-visible {

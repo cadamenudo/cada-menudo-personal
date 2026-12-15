@@ -92,6 +92,13 @@ function Analysis() {
     await navigate({ search: { tipo: kind, cat: name }, resetScroll: false });
     detailList.current?.scrollIntoView({ block: "start", behavior: "instant" });
   }
+  function openSlice(name: string) {
+    if (cat) {
+      void navigate({ to: "/movimientos", search: { q: name, tipo: kind } });
+    } else {
+      void openCategory(name);
+    }
+  }
   let offset = 0;
   return (
     <>
@@ -205,11 +212,11 @@ function Analysis() {
                           }}
                           onFocus={() => select("donut", s.name)}
                           onBlur={clear}
-                          onClick={() => select("donut", s.name)}
+                          onClick={() => openSlice(s.name)}
                           onKeyDown={(e) => {
                             if (e.key === "Enter" || e.key === " ") {
                               e.preventDefault();
-                              select("donut", s.name);
+                              openSlice(s.name);
                             }
                             if (e.key === "Escape") clear();
                           }}

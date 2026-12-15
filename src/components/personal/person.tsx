@@ -19,8 +19,8 @@ export function PersonFilter({
     ...people.map((p) => ({ id: p.id, name: p.name })),
     ...(shared ? [{ id: SHARED, name: "Compartido" }] : []),
   ];
-  // Con una sola persona y sin lo compartido no hay nada que elegir.
-  if (options.length <= 2) return null;
+  // Con solo el dueño, la vista activa ya indica de quién es el dinero.
+  if (people.length <= 1) return null;
   const current = value ?? EVERYONE;
   return (
     <div className="person-filter" role="group" aria-label="Ver los movimientos de">

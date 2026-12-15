@@ -41,3 +41,4 @@ use the editor.
 - Example movements carry ISO dates and totals are always derived from them; the prototype's "today" is the fixed `TODAY` constant.
 - Movement grouping is the pure `groupByCategory` in `src/components/personal/movements.ts`; edits, deletes and per-movement recurrence go through the demo context so Inicio, Movimientos and the export stay in sync.
 - Dictation parsing and receipt acceptance are pure rules in `src/components/personal/dictation.ts`; receipts are in-memory object URLs on the movement until a real backend stores them.
+- Budget rules (80 % warning threshold, typical spend, totals) are pure functions in `src/components/personal/budgets.ts`; limits are keyed by expense category name in the demo context and always apply to the current month, independent of the chosen period.

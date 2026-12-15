@@ -14,6 +14,7 @@ import {
   ArrowRight,
   Flag,
   CalendarDays,
+  ChartPie,
 } from "lucide-react";
 import { PageHeading, SectionLink } from "@/components/personal/shell";
 import { PeriodPicker } from "@/components/personal/period";
@@ -27,6 +28,7 @@ import {
   totals,
 } from "@/components/personal/periods";
 import { available, money, pageHead, useDemo, type Movement } from "@/components/personal/demo";
+import { budgetRows } from "@/components/personal/budgets";
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead("Inicio", "Tu dinero más claro. Revisa tus movimientos y avanza hacia tus metas."),
@@ -68,7 +70,9 @@ const wholeMoney = (n: number) =>
     maximumFractionDigits: 0,
   }).format(n);
 function Home() {
-  const { movements } = useDemo();
+  const { movements, budgets } = useDemo();
+  // El presupuesto siempre es del mes en curso; se muestra la categoría más cerca de su límite.
+  const tightest = budgetRows(movements, budgets)[0];
   const period = resolvePeriod(Route.useSearch());
   const navigate = Route.useNavigate();
   const rows = movements.filter((m) => inRange(m.date, period));
@@ -232,6 +236,31 @@ function Home() {
           </section>
         </div>
         <div className="right-column">
+          {tightest && (
+            <section className="panel budget-card">
+              <div className="panel-heading">
+                <h2>Tu presupuesto de {monthName(TODAY.slice(0, 7))}</h2>
+                <ChartPie size={19} />
+              </div>
+              <div className="budget-name">
+                <strong>{tightest.category}</strong>
+                <span>
+                  {money(tightest.spent)} de {money(tightest.limit)}
+                </span>
+              </div>
+              <div className={`progress-track budget-track ${tightest.state}`}>
+                <span style={{ width: `${Math.min(100, tightest.used * 100)}%` }} />
+              </div>
+              <p className={`budget-state ${tightest.state}`}>
+                {tightest.state === "pasado"
+                  ? `Te pasaste ${money(-tightest.left)}`
+                  : tightest.state === "cerca"
+                    ? `Cerca del límite · quedan ${money(tightest.left)}`
+                    : `Te quedan ${money(tightest.left)}`}
+              </p>
+              <SectionLink to="/presupuesto">Ver presupuesto</SectionLink>
+            </section>
+          )}
           <section className="panel goal-panel">
             <div className="panel-heading">
               <h2>Un paso hacia tu meta</h2>

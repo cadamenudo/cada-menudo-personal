@@ -8,3 +8,4 @@
 - [x] Agrupar Movimientos por categoría con expandir/contraer, editar, borrar y programar frecuencia.
 - [x] Registrar por dictado, cámara, galería o manual, con recibo adjunto.
 - [ ] Leer el recibo automáticamente y guardar recibos de forma permanente (necesita pasar de propuesta a versión con datos reales).
+- [x] Presupuesto simple: límite mensual por categoría, sugerencia, aviso en Inicio y al registrar.

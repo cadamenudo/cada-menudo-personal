@@ -16,20 +16,13 @@ export const Route = createFileRoute("/mas")({
   head: () =>
     pageHead(
       "Más",
-      "Encuentra categorías, presupuestos, recordatorios y otras opciones de tu espacio personal.",
+      "Encuentra categorías, presupuesto, recordatorios y otras opciones de tu espacio personal.",
     ),
   component: More,
 });
 function More() {
   const [selected, setSelected] = useState("");
   const options = [
-    {
-      name: "Presupuestos",
-      description: "Decide cuánto quieres destinar a cada cosa.",
-      icon: ChartPie,
-      detail:
-        "Ejemplo de diciembre: Alimentación $400 · Transporte $150 · Ocio $120. Aquí definirías límites por categoría y compararías lo gastado.",
-    },
     {
       name: "Recordatorios",
       description: "Los próximos pagos, sin tenerlos en la cabeza.",
@@ -67,6 +60,16 @@ function More() {
           <div>
             <h2>Categorías</h2>
             <p>Enciende las que usas, añade las tuyas y programa pagos recurrentes.</p>
+          </div>
+          <ChevronRight size={20} />
+        </Link>
+        <Link to="/presupuesto" className="panel more-option">
+          <span className="movement-icon">
+            <ChartPie size={24} />
+          </span>
+          <div>
+            <h2>Presupuesto</h2>
+            <p>Pon un límite al mes en las categorías que quieras cuidar.</p>
           </div>
           <ChevronRight size={20} />
         </Link>

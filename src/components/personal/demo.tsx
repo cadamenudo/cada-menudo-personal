@@ -8,6 +8,7 @@ import {
   type SubInput,
 } from "./categories";
 import { MONTHS, TODAY } from "./periods";
+import { initialBudgets, type Budgets } from "./budgets";
 export type Movement = {
   id: number;
   name: string;
@@ -89,6 +90,9 @@ type Demo = {
   saveSub: (catId: string, subId: string | null, input: SubInput) => void;
   removeCategory: (id: string) => void;
   removeSub: (catId: string, subId: string) => void;
+  budgets: Budgets;
+  /** Pone o cambia el límite mensual de una categoría; con null lo quita. */
+  setBudget: (category: string, limit: number | null) => void;
 };
 const DemoContext = createContext<Demo>({
   movements: initialMovements,
@@ -102,10 +106,13 @@ const DemoContext = createContext<Demo>({
   saveSub: () => {},
   removeCategory: () => {},
   removeSub: () => {},
+  budgets: initialBudgets,
+  setBudget: () => {},
 });
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [movements, setMovements] = useState(initialMovements);
   const [categories, setCategories] = useState(initialCategories);
+  const [budgets, setBudgets] = useState(initialBudgets);
   return (
     <DemoContext.Provider
       value={{
@@ -146,6 +153,12 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           setCategories((prev) =>
             mapSubs(prev, catId, (subs) => subs.filter((s) => s.id !== subId)),
           ),
+        budgets,
+        setBudget: (category, limit) =>
+          setBudgets((prev) => {
+            const { [category]: _old, ...rest } = prev;
+            return limit === null ? rest : { ...rest, [category]: limit };
+          }),
       }}
     >
       {children}

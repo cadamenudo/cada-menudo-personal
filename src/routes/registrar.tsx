@@ -13,7 +13,8 @@ import {
   X,
 } from "lucide-react";
 import { PageHeading } from "@/components/personal/shell";
-import { pageHead, useDemo, validAmount } from "@/components/personal/demo";
+import { money, pageHead, useDemo, validAmount } from "@/components/personal/demo";
+import { budgetRows } from "@/components/personal/budgets";
 import { availableCategories, type Kind } from "@/components/personal/categories";
 import { parseDictation, receiptProblem } from "@/components/personal/dictation";
 import { frequentSubs } from "@/components/personal/movements";
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/registrar")({
   component: Register,
 });
 function Register() {
-  const { add, categories, movements } = useDemo();
+  const { add, categories, movements, budgets } = useDemo();
   const [type, setType] = useState<Kind>("gasto");
   const [amount, setAmount] = useState("");
   const [name, setName] = useState("");
@@ -58,6 +59,14 @@ function Register() {
   const top = ranked.slice(0, 5);
   const catChips =
     showAll || !group || top.includes(group) ? (showAll ? ranked : top) : [...top, group];
+  // Si la categoría tiene límite, se avisa de cuánto queda contando este gasto.
+  const budget =
+    type === "gasto"
+      ? budgetRows(movements, budgets).find((b) => b.category === group?.name)
+      : null;
+  const leftAfter = budget
+    ? Math.round((budget.left - (validAmount(amount) ? Number(amount) : 0)) * 100) / 100
+    : 0;
   const [done, setDone] = useState(false);
   const [dictating, setDictating] = useState(false);
   const [phrase, setPhrase] = useState("");
@@ -332,6 +341,15 @@ function Register() {
                         Administrar mis categorías
                       </Link>
                     </small>
+                    {budget && (
+                      <p className={leftAfter < 0 ? "budget-note pasado" : "budget-note"}>
+                        {leftAfter < 0
+                          ? `Con este gasto te pasas ${money(-leftAfter)} de tu límite de ${budget.category} este mes.`
+                          : validAmount(amount)
+                            ? `Con este gasto te quedarán ${money(leftAfter)} en ${budget.category} este mes.`
+                            : `Te quedan ${money(leftAfter)} en ${budget.category} este mes.`}
+                      </p>
+                    )}
                   </>
                 ) : (
                   <>

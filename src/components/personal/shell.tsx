@@ -24,8 +24,8 @@ const items = [
 ];
 export function PersonalShell({ children }: { children: ReactNode }) {
   const location = useRouterState({ select: (s) => s.location.pathname });
-  // Categorías vive dentro de Más, así que Más queda marcado mientras se consulta.
-  const path = location === "/categorias" ? "/mas" : location;
+  // Categorías y Presupuesto viven dentro de Más, así que Más queda marcado mientras se consulta.
+  const path = location === "/categorias" || location === "/presupuesto" ? "/mas" : location;
   const [panel, setPanel] = useState<"" | "notice" | "account" | "exit">("");
   const toggle = (name: "notice" | "account" | "exit") => setPanel(panel === name ? "" : name);
   const [ready, setReady] = useState(false);
@@ -205,7 +205,7 @@ export function SectionLink({
   to,
   children,
 }: {
-  to: "/" | "/movimientos" | "/metas" | "/mas";
+  to: "/" | "/movimientos" | "/metas" | "/mas" | "/presupuesto";
   children: ReactNode;
 }) {
   return (

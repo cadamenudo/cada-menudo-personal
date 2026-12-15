@@ -11,7 +11,6 @@ import {
   Images,
   Paperclip,
   X,
-  ChevronDown,
 } from "lucide-react";
 import { PageHeading } from "@/components/personal/shell";
 import { pageHead, useDemo, validAmount } from "@/components/personal/demo";
@@ -43,15 +42,22 @@ function Register() {
   const [name, setName] = useState("");
   const [chosen, setChosen] = useState("");
   const [showAll, setShowAll] = useState(false);
-  const [openCat, setOpenCat] = useState<string | null>(null);
+  const [cat, setCat] = useState("");
   const groups = availableCategories(categories, type);
   const options = groups.flatMap((c) =>
     c.subs.map((s) => ({ id: s.id, category: c.name, subcategory: s.name })),
   );
-  // Las más usadas van como botones; si se eligió otra desde «Ver todas», se suma a la fila.
-  const frequent = frequentSubs(movements, options, type);
-  const choice = options.find((o) => o.id === chosen) ?? frequent[0];
-  const chips = choice && !frequent.includes(choice) ? [...frequent, choice] : frequent;
+  // Primero la categoría (las más usadas delante) y después sus subcategorías.
+  const byUse = frequentSubs(movements, options, type, options.length);
+  const ranked = [...new Set(byUse.map((o) => o.category))].flatMap(
+    (n) => groups.find((c) => c.name === n) ?? [],
+  );
+  const group = ranked.find((c) => c.id === cat) ?? ranked[0];
+  const inGroup = byUse.filter((o) => o.category === group?.name);
+  const choice = inGroup.find((o) => o.id === chosen) ?? inGroup[0];
+  const top = ranked.slice(0, 5);
+  const catChips =
+    showAll || !group || top.includes(group) ? (showAll ? ranked : top) : [...top, group];
   const [done, setDone] = useState(false);
   const [dictating, setDictating] = useState(false);
   const [phrase, setPhrase] = useState("");
@@ -92,6 +98,7 @@ function Register() {
     setAmount(result.amount ? String(result.amount) : "");
     setName(result.name);
     setChosen(result.subId ?? "");
+    setCat(categories.find((c) => c.subs.some((sub) => sub.id === result.subId))?.id ?? "");
     setHint("Rellenamos los datos con lo que dijiste. Revísalos antes de guardar.");
     setDictating(false);
   };
@@ -161,7 +168,11 @@ function Register() {
                   >
                     <Mic size={17} /> Dictar
                   </button>
-                  <button type="button" onClick={() => camera.current?.click()}>
+                  <button
+                    type="button"
+                    className="phone-only"
+                    onClick={() => camera.current?.click()}
+                  >
                     <Camera size={17} /> Foto
                   </button>
                   <button type="button" onClick={() => gallery.current?.click()}>
@@ -256,6 +267,7 @@ function Register() {
                     onClick={() => {
                       setType(o.value);
                       setChosen("");
+                      setCat("");
                       setShowAll(false);
                     }}
                   >
@@ -267,76 +279,49 @@ function Register() {
             <div className="register-col">
               <div className="category-field">
                 <span className="receipt-title">Categoría</span>
-                {choice ? (
+                {choice && group ? (
                   <>
-                    <div className="chip-list" role="group" aria-label="Categorías más usadas">
-                      {chips.map((o) => (
+                    <div className="chip-list" role="group" aria-label="Categorías">
+                      {catChips.map((c) => (
                         <button
-                          key={o.id}
+                          key={c.id}
                           type="button"
-                          aria-pressed={o.id === choice.id}
-                          className={o.id === choice.id ? "selected" : ""}
-                          title={o.category}
-                          onClick={() => setChosen(o.id)}
+                          aria-pressed={c.id === group.id}
+                          className={c.id === group.id ? "selected" : ""}
+                          onClick={() => {
+                            setCat(c.id);
+                            setChosen("");
+                            setShowAll(false);
+                          }}
                         >
-                          {o.subcategory}
+                          {c.name}
                         </button>
                       ))}
-                      <button
-                        type="button"
-                        className="more"
-                        aria-expanded={showAll}
-                        onClick={() => {
-                          setShowAll(!showAll);
-                          setOpenCat(groups.find((c) => c.name === choice.category)?.id ?? null);
-                        }}
-                      >
-                        {showAll ? "Ocultar lista" : "Ver todas"}
-                      </button>
+                      {ranked.length > top.length && (
+                        <button
+                          type="button"
+                          className="more"
+                          aria-expanded={showAll}
+                          onClick={() => setShowAll(!showAll)}
+                        >
+                          {showAll ? "Ver menos" : "Ver todas"}
+                        </button>
+                      )}
                     </div>
-                    {showAll && (
-                      <ul className="category-tree" aria-label="Todas las categorías">
-                        {groups.map((c) => {
-                          const open = openCat === c.id;
-                          return (
-                            <li key={c.id}>
-                              <button
-                                type="button"
-                                className="tree-head"
-                                aria-expanded={open}
-                                onClick={() => setOpenCat(open ? null : c.id)}
-                              >
-                                <ChevronDown size={18} />
-                                <strong>{c.name}</strong>
-                                <span>
-                                  {c.subs.length === 1
-                                    ? "1 subcategoría"
-                                    : `${c.subs.length} subcategorías`}
-                                </span>
-                              </button>
-                              {open && (
-                                <div className="chip-list" role="group" aria-label={c.name}>
-                                  {c.subs.map((sub) => (
-                                    <button
-                                      key={sub.id}
-                                      type="button"
-                                      aria-pressed={sub.id === choice.id}
-                                      className={sub.id === choice.id ? "selected" : ""}
-                                      onClick={() => {
-                                        setChosen(sub.id);
-                                        setShowAll(false);
-                                      }}
-                                    >
-                                      {sub.name}
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
+                    <span className="receipt-title sub-title">Subcategoría de {group.name}</span>
+                    <div className="chip-list sub-chips" role="group" aria-label="Subcategorías">
+                      {group.subs.map((sub) => (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          aria-pressed={sub.id === choice.id}
+                          className={sub.id === choice.id ? "selected" : ""}
+                          onClick={() => setChosen(sub.id)}
+                        >
+                          {sub.name}
+                        </button>
+                      ))}
+                    </div>
                     <small>
                       Se guardará en «{choice.category} › {choice.subcategory}».{" "}
                       <Link to="/categorias" search={{ tipo: type }} className="text-link">

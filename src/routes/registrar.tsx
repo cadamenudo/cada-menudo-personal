@@ -19,7 +19,6 @@ import { availableCategories, type Kind } from "@/components/personal/categories
 import { parseDictation, receiptProblem } from "@/components/personal/dictation";
 import { frequentSubs } from "@/components/personal/movements";
 import {
-  ME,
   personFilter,
   personFromText,
   personName,
@@ -44,11 +43,11 @@ export const Route = createFileRoute("/registrar")({
   component: Register,
 });
 function Register() {
-  const { add, categories, movements, budgets, people } = useDemo();
-  // Por defecto, la persona que se está viendo en el menú; si no hay ninguna, el titular.
+  const { add, categories, movements, budgets, people, me, canShare } = useDemo();
+  // Por defecto, la persona que se está viendo en el menú; si no hay ninguna, quien registra.
   const viewing = personFilter(Route.useSearch().persona, people);
   const [person, setPerson] = useState<string | null>(null);
-  const owner = personFilter(person ?? undefined, people) ?? viewing ?? ME;
+  const owner = personFilter(person ?? undefined, people) ?? viewing ?? me;
   const [type, setType] = useState<Kind>("gasto");
   const [amount, setAmount] = useState("");
   const [name, setName] = useState("");
@@ -298,7 +297,8 @@ function Register() {
                   </button>
                 ))}
               </div>
-              <div className="person-field">
+              {/* Un hijo solo registra lo suyo, así que no elige persona. */}
+              <div className="person-field" hidden={!canShare}>
                 <span className="receipt-title">¿A quién corresponde?</span>
                 <div className="chip-list person-chips" role="group" aria-label="Persona">
                   {[...people, { id: SHARED, name: "Compartido" }].map((p) => (
@@ -367,7 +367,7 @@ function Register() {
                     </div>
                     <small>
                       Se guardará en «{choice.category} › {choice.subcategory}»
-                      {owner === ME ? "" : ` · ${personName(people, owner)}`}.{" "}
+                      {owner === me ? "" : ` · ${personName(people, owner)}`}.{" "}
                       <Link to="/categorias" search={{ tipo: type }} className="text-link">
                         Administrar mis categorías
                       </Link>

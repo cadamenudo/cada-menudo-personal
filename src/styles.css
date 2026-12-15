@@ -3025,6 +3025,7 @@ button.budget-head {
   align-items: center;
   gap: 8px;
 }
+.family-row > .family-private,
 .family-row > a {
   flex: 1;
   min-width: 0;
@@ -3044,7 +3045,7 @@ button.budget-head {
 }
 .family-form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
   align-items: end;
   margin-bottom: 12px;
@@ -3063,5 +3064,108 @@ button.budget-head {
   }
   .person-chips button {
     flex-shrink: 0;
+  }
+}
+
+/* Accesos de la familia y «Ver como» */
+.viewer-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 24px;
+  background: var(--soft-violet);
+  color: var(--violet-ink);
+  font-size: 13px;
+}
+.person-field[hidden] {
+  display: none;
+}
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  background: var(--background);
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+.role-pill.activo {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.role-pill.pendiente {
+  background: var(--peach);
+  color: var(--peach-ink);
+}
+.family-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 0 14px 51px;
+}
+.family-actions .button {
+  min-height: 36px;
+  padding: 7px 13px;
+  font-size: 12px;
+}
+.row-form.access-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 14px;
+  max-width: 560px;
+}
+.row-form.access-form > * {
+  flex: none;
+  width: auto;
+  margin: 0;
+}
+.sharing-options {
+  display: grid;
+  gap: 10px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.sharing-options legend {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+.sharing-options label {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  cursor: pointer;
+}
+.sharing-options label:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--soft-violet);
+}
+.sharing-options input {
+  margin-top: 3px;
+  accent-color: var(--primary);
+}
+.sharing-options strong {
+  display: block;
+  font-size: 13px;
+}
+.sharing-options span span {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+@media (max-width: 760px) {
+  .viewer-banner {
+    padding: 10px 16px;
+  }
+  .family-actions {
+    padding-left: 0;
   }
 }

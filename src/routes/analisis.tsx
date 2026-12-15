@@ -39,7 +39,7 @@ const ofWhat: Record<Kind, string> = {
   ahorro: "tu ahorro",
 };
 function Analysis() {
-  const { movements: everything, people } = useDemo();
+  const { movements: everything, people, canShare } = useDemo();
   const search = Route.useSearch();
   const who = personFilter(search.persona, people);
   const movements = forPerson(everything, who);
@@ -107,6 +107,7 @@ function Analysis() {
       <PersonFilter
         people={people}
         value={who}
+        shared={canShare}
         onChange={(persona) =>
           void navigate({ search: { tipo: kind, ...(cat ? { cat } : {}), persona } })
         }

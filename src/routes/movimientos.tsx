@@ -37,7 +37,6 @@ import { deliverFile, movementsWorkbook } from "@/components/personal/export";
 import { PersonFilter } from "@/components/personal/person";
 import {
   forPerson,
-  ME,
   personFilter,
   personName,
   SHARED,
@@ -57,6 +56,8 @@ type Action = "editar" | "programar" | "borrar";
 function MovementItem({
   m,
   people,
+  me,
+  canShare,
   action,
   onAction,
   onSave,
@@ -64,6 +65,8 @@ function MovementItem({
 }: {
   m: Movement;
   people: Person[];
+  me: string;
+  canShare: boolean;
   action: Action | null;
   onAction: (action: Action | null) => void;
   onSave: (changes: MovementEdit) => void;
@@ -95,7 +98,7 @@ function MovementItem({
           <strong>{m.name}</strong>
           <span>
             {m.subcategory} · {formatDate(m.date)}
-            {m.person !== ME ? (
+            {m.person !== me ? (
               <span className="person-pill">{personName(people, m.person)}</span>
             ) : null}
             {m.recurrence ? (
@@ -164,7 +167,7 @@ function MovementItem({
                   {p.name}
                 </option>
               ))}
-              <option value={SHARED}>Compartido</option>
+              {canShare && <option value={SHARED}>Compartido</option>}
             </select>
           </label>
           <div className="row-form-actions">
@@ -225,7 +228,7 @@ function MovementItem({
   );
 }
 function Movements() {
-  const { movements, update, remove, people } = useDemo();
+  const { movements, update, remove, people, me, canShare } = useDemo();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const period = resolvePeriod(search);
@@ -279,6 +282,7 @@ function Movements() {
       <PersonFilter
         people={people}
         value={who}
+        shared={canShare}
         onChange={(persona) => void navigate({ search: { ...search, persona } })}
       />
       <section className="panel">
@@ -370,6 +374,8 @@ function Movements() {
                         key={m.id}
                         m={m}
                         people={people}
+                        me={me}
+                        canShare={canShare}
                         action={active?.id === m.id ? active.action : null}
                         onAction={(action) => setActive(action ? { id: m.id, action } : null)}
                         onSave={(changes) => update(m.id, changes)}

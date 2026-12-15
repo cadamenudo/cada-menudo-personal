@@ -30,13 +30,21 @@ import {
 import { available, money, pageHead, useDemo, type Movement } from "@/components/personal/demo";
 import { budgetRows } from "@/components/personal/budgets";
 import { PersonFilter } from "@/components/personal/person";
-import { forPerson, ME, personFilter, personName, type Person } from "@/components/personal/people";
+import { forPerson, personFilter, personName, type Person } from "@/components/personal/people";
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead("Inicio", "Tu dinero más claro. Revisa tus movimientos y avanza hacia tus metas."),
   component: Home,
 });
-function MovementRows({ movements, people }: { movements: Movement[]; people: Person[] }) {
+function MovementRows({
+  movements,
+  people,
+  me,
+}: {
+  movements: Movement[];
+  people: Person[];
+  me: string;
+}) {
   const icons = [ShoppingBasket, Coffee, Briefcase, Wifi, Car];
   return (
     <div className="movement-list">
@@ -53,7 +61,7 @@ function MovementRows({ movements, people }: { movements: Movement[]; people: Pe
               <strong>{m.name}</strong>
               <span>
                 {m.subcategory} <span className="separator">·</span> {formatDay(m.date)}
-                {m.person !== ME && (
+                {m.person !== me && (
                   <>
                     {" "}
                     <span className="separator">·</span> {personName(people, m.person)}
@@ -72,7 +80,7 @@ function MovementRows({ movements, people }: { movements: Movement[]; people: Pe
   );
 }
 function Home() {
-  const { movements, budgets, people } = useDemo();
+  const { movements, budgets, people, me, canShare } = useDemo();
   // El presupuesto siempre es del mes en curso; se muestra la categoría más cerca de su límite.
   const tightest = budgetRows(movements, budgets)[0];
   const search = Route.useSearch();
@@ -108,6 +116,7 @@ function Home() {
       <PersonFilter
         people={people}
         value={who}
+        shared={canShare}
         onChange={(persona) => void navigate({ search: { persona } })}
       />
       <section className="summary-grid" aria-label="Resumen del periodo">
@@ -195,7 +204,7 @@ function Home() {
               <SectionLink to="/movimientos">Ver todos</SectionLink>
             </div>
             {rows.length > 0 ? (
-              <MovementRows movements={rows.slice(0, 5)} people={people} />
+              <MovementRows movements={rows.slice(0, 5)} people={people} me={me} />
             ) : (
               <div className="empty-state">No hay movimientos en este periodo.</div>
             )}

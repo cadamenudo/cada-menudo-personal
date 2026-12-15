@@ -2,11 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   forPerson,
   initialPeople,
+  canHaveAccess,
   ME,
   personFilter,
   personFromText,
   SHARED,
   spendByPerson,
+  validContact,
+  visiblePeople,
+  visibleTo,
+  type Person,
 } from "../components/personal/people";
 
 const rows = [
@@ -48,5 +53,50 @@ describe("personas", () => {
     expect(personFilter("todos", initialPeople)).toBeNull();
     expect(personFilter(undefined, initialPeople)).toBeNull();
     expect(personFilter("hijo", initialPeople)).toBe("hijo");
+  });
+});
+
+const withAccess: Person[] = initialPeople.map((p) => ({ ...p, access: "activo" }));
+const ids = (list: { person: string }[]) => list.map((r) => r.person);
+describe("accesos de la familia", () => {
+  it("da acceso propio a la pareja y a un hijo desde los 15 años", () => {
+    const child = (age: number): Person => ({
+      id: "h",
+      name: "H",
+      relation: "hijo",
+      access: "perfil",
+      age,
+    });
+    expect(canHaveAccess(child(14))).toBe(false);
+    expect(canHaveAccess(child(15))).toBe(true);
+    expect(canHaveAccess({ id: "p", name: "P", relation: "pareja", access: "perfil" })).toBe(true);
+  });
+  it("si comparten todo, los dos adultos ven todo", () => {
+    expect(visibleTo(rows, "pareja", withAccess, "todo")).toHaveLength(5);
+    expect(visibleTo(rows, ME, withAccess, "todo")).toHaveLength(5);
+  });
+  it("si cada quien lleva lo suyo, no ven lo personal del otro pero sí lo compartido y lo de los hijos", () => {
+    expect(ids(visibleTo(rows, "pareja", withAccess, "separado"))).toEqual([
+      "pareja",
+      SHARED,
+      "hijo",
+    ]);
+    expect(ids(visibleTo(rows, ME, withAccess, "separado"))).toEqual(["yo", SHARED, "hijo", "yo"]);
+    expect(visiblePeople(withAccess, "pareja", "separado").map((p) => p.id)).toEqual([
+      "pareja",
+      "hijo",
+    ]);
+  });
+  it("el titular sigue viendo lo de la pareja mientras sea un perfil sin acceso", () => {
+    expect(visibleTo(rows, ME, initialPeople, "separado")).toHaveLength(5);
+  });
+  it("un hijo ve solo lo suyo, compartan o no los padres", () => {
+    expect(ids(visibleTo(rows, "hijo", withAccess, "todo"))).toEqual(["hijo"]);
+    expect(visiblePeople(withAccess, "hijo", "todo").map((p) => p.id)).toEqual(["hijo"]);
+  });
+  it("acepta un correo o un teléfono para la invitación", () => {
+    expect(validContact("ana@correo.com")).toBe(true);
+    expect(validContact("+1 787 555 0101")).toBe(true);
+    expect(validContact("ana")).toBe(false);
   });
 });

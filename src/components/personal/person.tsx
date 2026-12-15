@@ -4,18 +4,23 @@ import { EVERYONE, SHARED, type Person } from "./people";
 export function PersonFilter({
   people,
   value,
+  shared = true,
   onChange,
 }: {
   people: Person[];
   /** Persona elegida, o null para ver a todos. */
   value: string | null;
+  /** Si quien mira puede ver lo compartido; un hijo no. */
+  shared?: boolean;
   onChange: (persona: string) => void;
 }) {
   const options = [
     { id: EVERYONE, name: "Todos" },
     ...people.map((p) => ({ id: p.id, name: p.name })),
-    { id: SHARED, name: "Compartido" },
+    ...(shared ? [{ id: SHARED, name: "Compartido" }] : []),
   ];
+  // Con una sola persona y sin lo compartido no hay nada que elegir.
+  if (options.length <= 2) return null;
   const current = value ?? EVERYONE;
   return (
     <div className="person-filter" role="group" aria-label="Ver los movimientos de">

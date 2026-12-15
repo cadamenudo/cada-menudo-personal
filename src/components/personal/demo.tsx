@@ -9,7 +9,17 @@ import {
 } from "./categories";
 import { MONTHS, TODAY } from "./periods";
 import { initialBudgets, type Budgets } from "./budgets";
-import { initialPeople, ME, SHARED, type Person, type Relation } from "./people";
+import {
+  initialPeople,
+  ME,
+  SHARED,
+  visiblePeople,
+  visibleTo,
+  type Access,
+  type Person,
+  type Relation,
+  type Sharing,
+} from "./people";
 export type Movement = {
   id: number;
   name: string;
@@ -98,8 +108,19 @@ type Demo = {
   budgets: Budgets;
   /** Pone o cambia el límite mensual de una categoría; con null lo quita. */
   setBudget: (category: string, limit: number | null) => void;
+  /** Las personas que puede ver quien está mirando la app. */
   people: Person[];
-  addPerson: (name: string, relation: Relation) => void;
+  /** Toda la familia, para administrarla. */
+  family: Person[];
+  /** Quien está mirando la app; el titular, salvo en «Ver como». */
+  me: string;
+  setViewer: (id: string) => void;
+  /** Un hijo no registra ni ve lo compartido. */
+  canShare: boolean;
+  sharing: Sharing;
+  setSharing: (sharing: Sharing) => void;
+  setAccess: (id: string, access: Access, contact?: string) => void;
+  addPerson: (name: string, relation: Relation, age?: number) => void;
   /** Quita a la persona; sus movimientos pasan a «compartido». */
   removePerson: (id: string) => void;
 };
@@ -118,14 +139,27 @@ const DemoContext = createContext<Demo>({
   budgets: initialBudgets,
   setBudget: () => {},
   people: initialPeople,
+  family: initialPeople,
+  me: ME,
+  setViewer: () => {},
+  canShare: true,
+  sharing: "todo",
+  setSharing: () => {},
+  setAccess: () => {},
   addPerson: () => {},
   removePerson: () => {},
 });
 export function DemoProvider({ children }: { children: ReactNode }) {
-  const [movements, setMovements] = useState(initialMovements);
+  const [allMovements, setMovements] = useState(initialMovements);
   const [categories, setCategories] = useState(initialCategories);
   const [budgets, setBudgets] = useState(initialBudgets);
-  const [people, setPeople] = useState(initialPeople);
+  const [family, setPeople] = useState(initialPeople);
+  const [sharing, setSharing] = useState<Sharing>("todo");
+  const [viewer, setViewer] = useState(ME);
+  // «Ver como» solo vale para quien tiene acceso; si lo pierde, se vuelve a la vista del titular.
+  const me = family.some((p) => p.id === viewer && p.access === "activo") ? viewer : ME;
+  const people = visiblePeople(family, me, sharing);
+  const movements = visibleTo(allMovements, me, family, sharing);
   return (
     <DemoContext.Provider
       value={{
@@ -173,8 +207,31 @@ export function DemoProvider({ children }: { children: ReactNode }) {
             return limit === null ? rest : { ...rest, [category]: limit };
           }),
         people,
-        addPerson: (name, relation) =>
-          setPeople((prev) => [...prev, { id: `persona/${Date.now()}`, name, relation }]),
+        family,
+        me,
+        setViewer,
+        canShare: family.find((p) => p.id === me)?.relation !== "hijo",
+        sharing,
+        setSharing,
+        setAccess: (id, access, contact) =>
+          setPeople((prev) =>
+            prev.map((p) =>
+              p.id === id && p.id !== ME
+                ? { ...p, access, ...(contact === undefined ? {} : { contact }) }
+                : p,
+            ),
+          ),
+        addPerson: (name, relation, age) =>
+          setPeople((prev) => [
+            ...prev,
+            {
+              id: `persona/${Date.now()}`,
+              name,
+              relation,
+              access: "perfil",
+              ...(age === undefined ? {} : { age }),
+            },
+          ]),
         removePerson: (id) => {
           if (id === ME) return;
           setPeople((prev) => prev.filter((p) => p.id !== id));

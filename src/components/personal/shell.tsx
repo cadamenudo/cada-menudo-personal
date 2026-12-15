@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState, useSearch } from "@tanstack/react-ro
 import { useEffect, useState, type ReactNode } from "react";
 import personalLogo from "../../assets/personal-logo.png.asset.json";
 import { useDemo } from "./demo";
-import { EVERYONE, personFilter, SHARED } from "./people";
+import { EVERYONE, ME, personFilter, SHARED } from "./people";
 import {
   House,
   ArrowLeftRight,
@@ -45,10 +45,12 @@ export function PersonalShell({ children }: { children: ReactNode }) {
   const [panel, setPanel] = useState<"" | "notice" | "account" | "exit" | "space">("");
   const toggle = (name: "notice" | "account" | "exit") => setPanel(panel === name ? "" : name);
   // El selector del menú elige de quién se ve el dinero, como «Negocio activo» en Business.
-  const { people } = useDemo();
+  const { people, family, me, setViewer, canShare } = useDemo();
+  const viewer = family.find((p) => p.id === me);
   const search = useSearch({ strict: false });
   const navigate = useNavigate();
-  const who = personFilter(search.persona, people) ?? EVERYONE;
+  const who =
+    personFilter(search.persona, people) ?? (canShare ? EVERYONE : (people[0]?.id ?? EVERYONE));
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   return (
@@ -75,13 +77,13 @@ export function PersonalShell({ children }: { children: ReactNode }) {
                 })
               }
             >
-              <option value={EVERYONE}>Toda la familia</option>
+              {canShare && <option value={EVERYONE}>Toda la familia</option>}
               {people.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
               ))}
-              <option value={SHARED}>Compartido</option>
+              {canShare && <option value={SHARED}>Compartido</option>}
             </select>
             <ChevronDown size={17} />
           </span>
@@ -197,6 +199,16 @@ export function PersonalShell({ children }: { children: ReactNode }) {
                 <small>Vista de ejemplo</small>
               </>
             )}
+          </div>
+        )}
+        {viewer && me !== ME && (
+          <div className="viewer-banner" role="status">
+            <span>
+              Vista de ejemplo: así ve la app <strong>{viewer.name}</strong>.
+            </span>
+            <button className="text-link" onClick={() => setViewer(ME)}>
+              Volver a mi vista
+            </button>
           </div>
         )}
         <main className="page-content" data-testid={ready ? "app-ready" : "app-loading"}>

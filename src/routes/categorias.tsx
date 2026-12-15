@@ -166,7 +166,44 @@ function Categories() {
         eyebrow="A TU MANERA"
         title="Tus categorías, a tu medida."
         description="Enciende solo las que usas, añade las tuyas y programa lo que se repite."
+        action={
+          newCategory === null ? (
+            <button className="button outline" onClick={() => setNewCategory("")}>
+              <Plus size={17} /> Añadir categoría de {kindLabel[kind].toLowerCase()}
+            </button>
+          ) : undefined
+        }
       />
+      {newCategory !== null && (
+        <form
+          className="panel inline-form category-create-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const name = newCategory.trim();
+            if (!name) return;
+            const id = demo.addCategory(kind, name);
+            setNewCategory(null);
+            setOpen(id);
+            setEditing({ cat: id, sub: null });
+          }}
+        >
+          <input
+            aria-label="Nombre de la categoría"
+            autoFocus
+            required
+            maxLength={60}
+            placeholder="Nombre de la categoría"
+            value={newCategory}
+            onChange={(e) => setNewCategory(e.target.value)}
+          />
+          <button type="submit" className="button primary">
+            Añadir
+          </button>
+          <button type="button" className="button outline" onClick={() => setNewCategory(null)}>
+            Cancelar
+          </button>
+        </form>
+      )}
       <div className="filter-tabs kind-tabs">
         {kinds.map((k) => (
           <button
@@ -313,40 +350,6 @@ function Categories() {
           );
         })}
       </div>
-      {newCategory === null ? (
-        <button className="button outline add-category" onClick={() => setNewCategory("")}>
-          <Plus size={17} /> Añadir categoría de {kindLabel[kind].toLowerCase()}
-        </button>
-      ) : (
-        <form
-          className="panel inline-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const name = newCategory.trim();
-            if (!name) return;
-            const id = demo.addCategory(kind, name);
-            setNewCategory(null);
-            setOpen(id);
-            setEditing({ cat: id, sub: null });
-          }}
-        >
-          <input
-            aria-label="Nombre de la categoría"
-            autoFocus
-            required
-            maxLength={60}
-            placeholder="Nombre de la categoría"
-            value={newCategory}
-            onChange={(e) => setNewCategory(e.target.value)}
-          />
-          <button type="submit" className="button primary">
-            Añadir
-          </button>
-          <button type="button" className="button outline" onClick={() => setNewCategory(null)}>
-            Cancelar
-          </button>
-        </form>
-      )}
     </>
   );
 }

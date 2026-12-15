@@ -22,7 +22,7 @@ function Subscription() {
         title="Tu suscripción."
         description="Una sola membresía para tu espacio personal, tu familia y tu negocio."
       />
-      <section className="panel account-panel">
+      <section className="panel account-panel subscription-panel">
         <div className="panel-heading">
           <div>
             <h2>Membresía Cada Menudo</h2>

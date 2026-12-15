@@ -36,8 +36,8 @@ use the editor.
 - Goals and contributions live in the demo context with pure rules in `goals.ts`; Metas and Inicio derive the same progress and respect family visibility. Contributions update only the goal, avoiding duplicate savings movements.
 - Root Outlet shares navigation/state; each section has a route. The shell owns the single back-to-Más link for its six child screens.
 - Prototype data lives only in React context and is explicitly labelled as temporary; no live account, website, or repository is changed.
-- Personal uses its own violet identity with Business-inspired DM Sans, clear cards, and a single home for each navigation concern.
-- Shared desktop and mobile branding uses the uploaded logo asset with intrinsic dimensions; the favicon is a padded local PNG from the same source to preserve proportions.
+- Personal uses violet, Business-inspired DM Sans and clear cards; avoid duplicate navigation.
+- Use the uploaded logo at intrinsic proportions for desktop/mobile; favicon is a padded local PNG.
 - Category seed data and its pure rules live in `src/components/personal/categories.ts`; screens read them through the demo context, so the register form and the category manager never disagree.
 - The Excel file is built in the browser with `write-excel-file`, loaded on demand and prepared before the click, so the download keeps its user gesture on phones.
 - The shell mirrors the Business layout: active-space pill and the primary register button live in the sidebar, the account pill and exit button in the top bar; pages do not repeat the register button.
@@ -53,3 +53,5 @@ use the editor.
 - Mi familia lists people and access only, never amounts; each row links to that person's movements, and access actions sit in the row (wrapping under the name on phones).
 - Seed the demo household with only the owner; example movements belong to the owner or the shared bucket, so adding relatives never inherits fictional personal records. Mi familia lists actual people only, not the shared bucket.
 - Rename people through the demo context with stable IDs so filters, movements and exports retain their assignments; Perfil and Mi familia use the same name. With one visible person, Espacio activo offers only that person without overriding mobile shared filters. Key profile drafts by viewer so switching viewers never saves another person's draft.
+
+- Scope account desktop grids to profile/subscription; preserve mobile stacking and access.

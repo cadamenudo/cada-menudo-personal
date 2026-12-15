@@ -1,4 +1,5 @@
 # Propuesta navegable Cada Menudo Personal
+- [x] Mover Añadir categoría arriba y distribuir Perfil y Suscripción en computadora; comprobar móvil.
 - [x] Ajustar Categorías y Presupuesto a computadora y comprobar el regreso desde todas las opciones de Más.
 - [x] Mostrar monto y porcentaje al señalar o tocar dona y barras de Análisis; comprobar computadora y móvil.
 - [x] Crear metas y añadir aportes en ventanas; comprobar progreso en Metas e Inicio, en computadora y móvil.

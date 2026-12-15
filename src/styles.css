@@ -3484,3 +3484,66 @@ button.budget-head {
 .account-facts .text-link {
   font-size: inherit;
 }
+
+.category-create-form {
+  margin: 0 0 24px;
+  max-width: none;
+}
+.profile-fields,
+.profile-save {
+  min-width: 0;
+}
+@media (min-width: 1101px) {
+  .profile-panel,
+  .subscription-panel {
+    max-width: none;
+  }
+  .profile-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 0 36px;
+    align-items: start;
+  }
+  .profile-fields .form-label:first-child {
+    margin-top: 0;
+  }
+  .profile-form .account-facts {
+    padding-left: 30px;
+    border-left: 1px solid var(--border);
+  }
+  .profile-form .account-facts > div {
+    display: grid;
+    gap: 8px;
+    padding: 16px 0;
+  }
+  .profile-form .account-facts > div:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .profile-form .account-facts dd {
+    text-align: left;
+    line-height: 1.6;
+  }
+  .profile-save {
+    grid-column: 1 / -1;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .subscription-panel .account-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 36px;
+  }
+  .subscription-panel .account-facts > div {
+    display: grid;
+    gap: 10px;
+    padding: 20px 0;
+  }
+  .subscription-panel .account-facts dd {
+    text-align: left;
+    line-height: 1.6;
+  }
+  .subscription-panel > .row-form-actions {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+}

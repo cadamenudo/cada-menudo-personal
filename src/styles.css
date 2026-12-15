@@ -2471,3 +2471,32 @@ h3 {
 .category-tree .chip-list {
   padding: 2px 0 14px 28px;
 }
+
+/* Registro en computadora: importe y tipo a la izquierda, categoría y guardar a la derecha */
+@media (min-width: 1101px) {
+  .register-panel {
+    max-width: 1080px;
+    margin: 0;
+    padding: 36px 40px;
+  }
+  .register-panel form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 44px;
+    align-items: start;
+  }
+  .register-col + .register-col {
+    padding-left: 44px;
+    border-left: 1px solid var(--border);
+  }
+  .register-col > :first-child {
+    margin-top: 0;
+  }
+  .register-col .type-options {
+    margin-bottom: 0;
+  }
+  .register-panel .success-state {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+}

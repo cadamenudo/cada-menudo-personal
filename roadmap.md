@@ -1,4 +1,5 @@
 # Propuesta navegable Cada Menudo Personal
+- [x] Seleccionar moneda en Perfil con la lista facilitada; actualizar símbolos, formularios, Análisis y Excel sin convertir importes; comprobar computadora/móvil.
 - [x] Mover Añadir categoría arriba y distribuir Perfil y Suscripción en computadora; comprobar móvil.
 - [x] Ajustar Categorías y Presupuesto a computadora y comprobar el regreso desde todas las opciones de Más.
 - [x] Mostrar monto y porcentaje al señalar o tocar dona y barras de Análisis; comprobar computadora y móvil.

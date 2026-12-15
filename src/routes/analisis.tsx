@@ -5,7 +5,7 @@ import { PageHeading } from "@/components/personal/shell";
 import { PeriodPicker } from "@/components/personal/period";
 import { pageHead, useDemo } from "@/components/personal/demo";
 import { kindLabel, kinds, type Kind } from "@/components/personal/categories";
-import { analysisMoney as money, breakdown, monthlyShare } from "@/components/personal/analysis";
+import { breakdown, monthlyShare } from "@/components/personal/analysis";
 import { PersonFilter } from "@/components/personal/person";
 import { forPerson, personFilter } from "@/components/personal/people";
 import {
@@ -29,14 +29,14 @@ const COLORS = 8;
 const R = 42;
 const C = 2 * Math.PI * R;
 const percent = (share: number) => `${Math.round(share * 100)} %`;
-const wholeMoney = money;
 const ofWhat: Record<Kind, string> = {
   ingreso: "tus ingresos",
   gasto: "tus gastos",
   ahorro: "tu ahorro",
 };
 function Analysis() {
-  const { movements: everything, people, canShare } = useDemo();
+  const { movements: everything, people, canShare, wholeMoney } = useDemo();
+  const money = wholeMoney;
   const search = Route.useSearch();
   const who = personFilter(search.persona, people);
   const movements = forPerson(everything, who);
@@ -183,52 +183,56 @@ function Analysis() {
               >
                 <div className="donut">
                   <svg viewBox="0 0 120 120" role="group" aria-label={`Reparto de ${what}`}>
-                  <g transform="rotate(-90 60 60)">
-                    {slices.map((s, i) => {
-                      const length = Math.max(0, s.share * C - (slices.length > 1 ? 1.5 : 0));
-                      const dash = offset;
-                      offset += s.share * C;
-                      return (
-                        <circle
-                          key={s.name}
-                          className={`viz-${(i % COLORS) + 1}`}
-                          cx="60"
-                          cy="60"
-                          r={R}
-                          fill="none"
-                          strokeWidth="17"
-                          strokeDasharray={`${length} ${C}`}
-                          strokeDashoffset={-dash}
-                          role="button"
-                          tabIndex={0}
-                          aria-label={`Detalle de ${s.name}: ${money(s.total)}, ${percent(s.share)}`}
-                          aria-describedby={
-                            selectedSlice?.name === s.name ? "donut-detail" : undefined
-                          }
-                          aria-pressed={selectedSlice?.name === s.name}
-                          onPointerEnter={(e) => {
-                            if (e.pointerType === "mouse") select("donut", s.name);
-                          }}
-                          onFocus={() => select("donut", s.name)}
-                          onBlur={clear}
-                          onPointerDown={(e) => e.preventDefault()}
-                          onClick={() => openSlice(s.name)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              openSlice(s.name);
+                    <g transform="rotate(-90 60 60)">
+                      {slices.map((s, i) => {
+                        const length = Math.max(0, s.share * C - (slices.length > 1 ? 1.5 : 0));
+                        const dash = offset;
+                        offset += s.share * C;
+                        return (
+                          <circle
+                            key={s.name}
+                            className={`viz-${(i % COLORS) + 1}`}
+                            cx="60"
+                            cy="60"
+                            r={R}
+                            fill="none"
+                            strokeWidth="17"
+                            strokeDasharray={`${length} ${C}`}
+                            strokeDashoffset={-dash}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Detalle de ${s.name}: ${money(s.total)}, ${percent(s.share)}`}
+                            aria-describedby={
+                              selectedSlice?.name === s.name ? "donut-detail" : undefined
                             }
-                            if (e.key === "Escape") clear();
-                          }}
-                        />
-                      );
-                    })}
-                  </g>
+                            aria-pressed={selectedSlice?.name === s.name}
+                            onPointerEnter={(e) => {
+                              if (e.pointerType === "mouse") select("donut", s.name);
+                            }}
+                            onFocus={() => select("donut", s.name)}
+                            onBlur={clear}
+                            onPointerDown={(e) => e.preventDefault()}
+                            onClick={() => openSlice(s.name)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                openSlice(s.name);
+                              }
+                              if (e.key === "Escape") clear();
+                            }}
+                          />
+                        );
+                      })}
+                    </g>
                   </svg>
                 </div>
                 <div className="donut-readout-slot">
                   {selectedSlice ? (
-                    <div id="donut-detail" role="tooltip" className={`donut-detail viz-${(slices.indexOf(selectedSlice) % COLORS) + 1}`}>
+                    <div
+                      id="donut-detail"
+                      role="tooltip"
+                      className={`donut-detail viz-${(slices.indexOf(selectedSlice) % COLORS) + 1}`}
+                    >
                       <span>{selectedSlice.name}</span>
                       <strong>{money(selectedSlice.total)}</strong>
                       <b>{percent(selectedSlice.share)}</b>

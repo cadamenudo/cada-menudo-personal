@@ -3547,3 +3547,114 @@ button.budget-head {
     padding-top: 20px;
   }
 }
+
+/* Selector de moneda: conserva la identidad de Personal. */
+.currency-current {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.currency-current > span {
+  display: grid;
+  gap: 6px;
+}
+.currency-current small {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.currency-modal {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 40px);
+}
+.currency-search {
+  flex-shrink: 0;
+  margin: 0 0 16px;
+}
+.currency-options {
+  display: grid;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 0;
+  max-height: 320px;
+  padding: 3px;
+}
+.currency-option {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  background: var(--card);
+}
+.currency-option:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--soft-violet);
+}
+.currency-option:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.currency-option input {
+  accent-color: var(--primary);
+  flex-shrink: 0;
+}
+.currency-symbol {
+  min-width: 36px;
+  font-size: 21px;
+  text-align: center;
+  color: var(--primary);
+}
+.currency-name {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.currency-name small {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.currency-check {
+  color: var(--primary);
+  opacity: 0;
+  flex-shrink: 0;
+}
+.currency-option:has(input:checked) .currency-check {
+  opacity: 1;
+}
+.currency-empty {
+  padding: 20px 8px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.currency-preview {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  margin-top: 16px;
+  background: var(--soft-violet);
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+.currency-preview span {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.currency-preview strong {
+  font-size: 24px;
+  color: var(--primary);
+}
+.currency-modal .goal-modal-actions {
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .currency-current {
+    justify-items: end;
+  }
+  .currency-modal {
+    max-height: calc(100dvh - 24px);
+  }
+}

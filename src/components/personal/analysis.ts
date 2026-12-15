@@ -1,12 +1,9 @@
+import { formatMoney, type CurrencyCode } from "./currencies";
 import type { Kind } from "./categories";
 
 /** Solo presentación: redondea al entero más cercano, con .50 hacia arriba. */
-export const analysisMoney = (amount: number) =>
-  new Intl.NumberFormat("es-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(amount);
+export const analysisMoney = (amount: number, code: CurrencyCode = "USD") =>
+  formatMoney(amount, code, true);
 
 type Row = { type: Kind; category: string; subcategory: string; amount: number };
 /** Parte del total de los meses mostrados; sin datos, cero. */

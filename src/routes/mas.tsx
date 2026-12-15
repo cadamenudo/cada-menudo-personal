@@ -15,7 +15,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { PageHeading } from "@/components/personal/shell";
-import { pageHead } from "@/components/personal/demo";
+import { pageHead, useDemo } from "@/components/personal/demo";
 export const Route = createFileRoute("/mas")({
   head: () =>
     pageHead(
@@ -25,14 +25,14 @@ export const Route = createFileRoute("/mas")({
   component: More,
 });
 function More() {
+  const { money } = useDemo();
   const [selected, setSelected] = useState("");
   const options = [
     {
       name: "Recordatorios",
       description: "Los próximos pagos, sin tenerlos en la cabeza.",
       icon: CalendarDays,
-      detail:
-        "Internet de casa · 20 de diciembre · $45.00. En la versión funcional podrás crear y ajustar tus recordatorios.",
+      detail: `Internet de casa · 20 de diciembre · ${money(45)}. En la versión funcional podrás crear y ajustar tus recordatorios.`,
     },
     {
       name: "Ayuda",

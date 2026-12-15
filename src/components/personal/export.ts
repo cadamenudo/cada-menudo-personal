@@ -1,14 +1,25 @@
+import { currencyFor, type CurrencyCode } from "./currencies";
 import { kindSingular } from "./categories";
 import type { Movement } from "./demo";
 import { formatDate } from "./periods";
 import { personName, type Person } from "./people";
 
 /** Crea el archivo de Excel con los movimientos indicados. Solo en el navegador. */
-export async function movementsWorkbook(rows: Movement[], people: Person[]) {
+export async function movementsWorkbook(
+  rows: Movement[],
+  people: Person[],
+  code: CurrencyCode = "USD",
+) {
   const { default: writeXlsxFile } = await import("write-excel-file/browser");
-  const header = ["Fecha", "Tipo", "Categoría", "Subcategoría", "Descripción", "Persona", "Importe (USD)"].map(
-    (value) => ({ value, fontWeight: "bold" as const }),
-  );
+  const header = [
+    "Fecha",
+    "Tipo",
+    "Categoría",
+    "Subcategoría",
+    "Descripción",
+    "Persona",
+    `Importe (${code})`,
+  ].map((value) => ({ value, fontWeight: "bold" as const }));
   const data = rows.map((m) => [
     { value: formatDate(m.date) },
     { value: kindSingular[m.type] },
@@ -16,7 +27,7 @@ export async function movementsWorkbook(rows: Movement[], people: Person[]) {
     { value: m.subcategory },
     { value: m.name },
     { value: personName(people, m.person) },
-    { value: m.amount, format: "#,##0.00" },
+    { value: m.amount, format: `"${currencyFor(code).symbol}"#,##0.00` },
   ]);
   return writeXlsxFile([header, ...data], {
     sheet: "Movimientos",

@@ -1,3 +1,4 @@
+import { CurrencyPicker } from "@/components/personal/currency-picker";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Info } from "lucide-react";
@@ -73,8 +74,10 @@ function ProfileForm() {
           </div>
           <dl className="account-facts">
             <div>
-              <dt>Moneda</dt>
-              <dd>Dólar estadounidense (USD)</dd>
+              <dt>Moneda principal</dt>
+              <dd>
+                <CurrencyPicker />
+              </dd>
             </div>
             <div>
               <dt>Contraseña</dt>

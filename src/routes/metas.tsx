@@ -3,7 +3,7 @@ import { Flag, ShieldCheck, Sun, BookOpen, Plus, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { PageHeading } from "@/components/personal/shell";
-import { money, pageHead, useDemo } from "@/components/personal/demo";
+import { pageHead, useDemo } from "@/components/personal/demo";
 import {
   goalProgress,
   makeGoal,
@@ -29,7 +29,7 @@ function GoalForm({
   person: string;
   close: () => void;
 }) {
-  const { addGoal, addContribution } = useDemo();
+  const { addGoal, addContribution, money, currency } = useDemo();
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(goal ? TODAY : "");
@@ -81,7 +81,8 @@ function GoalForm({
         </label>
       )}
       <label className="form-label">
-        {goal ? "Importe del aporte" : "Cuánto quieres ahorrar"}
+        {goal ? "Importe del aporte" : "Cuánto quieres ahorrar"} ({currency.code} ·{" "}
+        {currency.symbol})
         <input
           type="number"
           inputMode="decimal"
@@ -133,7 +134,7 @@ function GoalForm({
 }
 
 function Goals() {
-  const { goals, people, me, canShare } = useDemo();
+  const { goals, people, me, canShare, money } = useDemo();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const who = personFilter(search.persona, people);

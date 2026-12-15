@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChartPie, Info, Sparkles } from "lucide-react";
 import { PageHeading } from "@/components/personal/shell";
-import { money, pageHead, useDemo, validAmount } from "@/components/personal/demo";
+import { pageHead, useDemo, validAmount } from "@/components/personal/demo";
 import { availableCategories } from "@/components/personal/categories";
 import { monthName, TODAY } from "@/components/personal/periods";
 import { budgetRows, budgetTotal, spentIn, typicalSpend } from "@/components/personal/budgets";
@@ -11,14 +11,14 @@ export const Route = createFileRoute("/presupuesto")({
   component: Budget,
 });
 const MONTH = TODAY.slice(0, 7);
-const stateText = (left: number, state: "bien" | "cerca" | "pasado") =>
-  state === "pasado"
-    ? `Te pasaste ${money(-left)}`
-    : state === "cerca"
-      ? `Cerca del límite · quedan ${money(left)}`
-      : `Te quedan ${money(left)}`;
 function Budget() {
-  const { movements, categories, budgets, setBudget } = useDemo();
+  const { movements, categories, budgets, setBudget, money, currency } = useDemo();
+  const stateText = (left: number, state: "bien" | "cerca" | "pasado") =>
+    state === "pasado"
+      ? `Te pasaste ${money(-left)}`
+      : state === "cerca"
+        ? `Cerca del límite · quedan ${money(left)}`
+        : `Te quedan ${money(left)}`;
   const [editing, setEditing] = useState("");
   const [value, setValue] = useState("");
   const list = budgetRows(movements, budgets, MONTH);
@@ -47,7 +47,7 @@ function Budget() {
         <label className="form-label">
           Límite al mes para {category}
           <div className="amount-input">
-            <span>$</span>
+            <span>{currency.symbol}</span>
             <input
               aria-label={`Límite al mes para ${category}`}
               type="number"
@@ -60,14 +60,14 @@ function Budget() {
               value={value}
               onChange={(e) => setValue(e.target.value)}
             />
-            <span>USD</span>
+            <span>{currency.code}</span>
           </div>
         </label>
         <p className="budget-hint">
           <Sparkles size={15} />
           {usual > 0 ? (
             <>
-              Sueles gastar unos ${usual.toLocaleString("es-US")} al mes.
+              Sueles gastar unos {money(usual)} al mes.
               <button type="button" className="text-link" onClick={() => setValue(String(usual))}>
                 Usar esa cifra
               </button>
@@ -130,70 +130,72 @@ function Budget() {
         )}
       </section>
       <div className="budget-columns">
-      {list.length > 0 && (
-        <section className="panel budget-panel">
-          <h2>Con límite este mes</h2>
-          <ul className="budget-list">
-            {list.map((b) => (
-              <li key={b.category}>
-                <button
-                  type="button"
-                  className="budget-head"
-                  aria-expanded={editing === b.category}
-                  onClick={() => open(b.category)}
-                >
-                  <span className="budget-name">
-                    <strong>{b.category}</strong>
-                    <span>
-                      {money(b.spent)} de {money(b.limit)}
-                    </span>
-                  </span>
-                  <span className={`budget-state ${b.state}`}>{stateText(b.left, b.state)}</span>
-                </button>
-                <div
-                  className={`progress-track budget-track ${b.state}`}
-                  role="progressbar"
-                  aria-label={`${b.category}: usado`}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.min(100, Math.round(b.used * 100))}
-                >
-                  <span style={{ width: `${Math.min(100, b.used * 100)}%` }} />
-                </div>
-                {editing === b.category && form(b.category)}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {others.length > 0 && (
-        <section className="panel budget-panel">
-          <h2>Sin límite</h2>
-          <p className="budget-intro">No hace falta ponerlo en todas. Elige las que te importan.</p>
-          <ul className="budget-list plain">
-            {others.map((name) => (
-              <li key={name}>
-                <div className="budget-head static">
-                  <span className="budget-name">
-                    <strong>{name}</strong>
-                    <span>Llevas {money(spentIn(movements, name, MONTH))} este mes</span>
-                  </span>
+        {list.length > 0 && (
+          <section className="panel budget-panel">
+            <h2>Con límite este mes</h2>
+            <ul className="budget-list">
+              {list.map((b) => (
+                <li key={b.category}>
                   <button
                     type="button"
-                    className="button outline small"
-                    aria-expanded={editing === name}
-                    aria-label={`Poner límite a ${name}`}
-                    onClick={() => open(name)}
+                    className="budget-head"
+                    aria-expanded={editing === b.category}
+                    onClick={() => open(b.category)}
                   >
-                    Poner límite
+                    <span className="budget-name">
+                      <strong>{b.category}</strong>
+                      <span>
+                        {money(b.spent)} de {money(b.limit)}
+                      </span>
+                    </span>
+                    <span className={`budget-state ${b.state}`}>{stateText(b.left, b.state)}</span>
                   </button>
-                </div>
-                {editing === name && form(name)}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+                  <div
+                    className={`progress-track budget-track ${b.state}`}
+                    role="progressbar"
+                    aria-label={`${b.category}: usado`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.min(100, Math.round(b.used * 100))}
+                  >
+                    <span style={{ width: `${Math.min(100, b.used * 100)}%` }} />
+                  </div>
+                  {editing === b.category && form(b.category)}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {others.length > 0 && (
+          <section className="panel budget-panel">
+            <h2>Sin límite</h2>
+            <p className="budget-intro">
+              No hace falta ponerlo en todas. Elige las que te importan.
+            </p>
+            <ul className="budget-list plain">
+              {others.map((name) => (
+                <li key={name}>
+                  <div className="budget-head static">
+                    <span className="budget-name">
+                      <strong>{name}</strong>
+                      <span>Llevas {money(spentIn(movements, name, MONTH))} este mes</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="button outline small"
+                      aria-expanded={editing === name}
+                      aria-label={`Poner límite a ${name}`}
+                      onClick={() => open(name)}
+                    >
+                      Poner límite
+                    </button>
+                  </div>
+                  {editing === name && form(name)}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
       <p className="form-note">
         <Info size={17} /> El límite se repite cada mes. Es una propuesta: no se guarda al recargar.

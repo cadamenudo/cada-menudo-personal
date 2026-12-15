@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ChevronDown, Pencil, Plus, Repeat, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { PageHeading } from "@/components/personal/shell";
-import { money, pageHead, useDemo, validAmount } from "@/components/personal/demo";
+import { pageHead, useDemo, validAmount } from "@/components/personal/demo";
 import {
   kindLabel,
   kinds,
@@ -65,6 +65,7 @@ function SubForm({
   onCancel: () => void;
   onDelete?: () => void;
 }) {
+  const { currency } = useDemo();
   const [name, setName] = useState(initial?.name ?? "");
   const [recurrence, setRecurrence] = useState<Recurrence>(initial?.recurrence ?? "");
   const [amount, setAmount] = useState(initial?.amount ? String(initial.amount) : "");
@@ -114,7 +115,7 @@ function SubForm({
       </label>
       {recurrence && (
         <label className="form-label">
-          Monto de cada vez (USD)
+          Monto de cada vez ({currency.code} · {currency.symbol})
           <input
             type="number"
             min="0.01"
@@ -152,6 +153,7 @@ function SubForm({
 }
 function Categories() {
   const demo = useDemo();
+  const { money } = demo;
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const kind = kinds.find((k) => k === search.tipo) ?? "ingreso";

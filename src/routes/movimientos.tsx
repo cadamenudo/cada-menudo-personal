@@ -15,7 +15,6 @@ import {
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { PageHeading } from "@/components/personal/shell";
 import {
-  money,
   pageHead,
   useDemo,
   validAmount,
@@ -72,6 +71,7 @@ function MovementItem({
   onSave: (changes: MovementEdit) => void;
   onRemove: () => void;
 }) {
+  const { money } = useDemo();
   const [name, setName] = useState(m.name);
   const [amount, setAmount] = useState(String(m.amount));
   const [date, setDate] = useState(m.date);
@@ -228,7 +228,7 @@ function MovementItem({
   );
 }
 function Movements() {
-  const { movements, update, remove, people, me, canShare } = useDemo();
+  const { movements, update, remove, people, me, canShare, money, currency } = useDemo();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const period = resolvePeriod(search);
@@ -257,14 +257,14 @@ function Movements() {
     let current = true;
     setFile(null);
     if (rows.length > 0)
-      movementsWorkbook(rows, people).then(
+      movementsWorkbook(rows, people, currency.code).then(
         (blob) => current && setFile(blob),
         () => {},
       );
     return () => {
       current = false;
     };
-  }, [rows, people]);
+  }, [rows, people, currency.code]);
   return (
     <>
       <PageHeading

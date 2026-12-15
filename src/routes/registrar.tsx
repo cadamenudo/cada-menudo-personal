@@ -13,17 +13,12 @@ import {
   X,
 } from "lucide-react";
 import { PageHeading } from "@/components/personal/shell";
-import { money, pageHead, useDemo, validAmount } from "@/components/personal/demo";
+import { pageHead, useDemo, validAmount } from "@/components/personal/demo";
 import { budgetRows } from "@/components/personal/budgets";
 import { availableCategories, type Kind } from "@/components/personal/categories";
 import { parseDictation, receiptProblem } from "@/components/personal/dictation";
 import { frequentSubs } from "@/components/personal/movements";
-import {
-  personFilter,
-  personFromText,
-  personName,
-  SHARED,
-} from "@/components/personal/people";
+import { personFilter, personFromText, personName, SHARED } from "@/components/personal/people";
 type Listener = {
   lang: string;
   onresult: ((e: unknown) => void) | null;
@@ -43,7 +38,7 @@ export const Route = createFileRoute("/registrar")({
   component: Register,
 });
 function Register() {
-  const { add, categories, movements, budgets, people, me, canShare } = useDemo();
+  const { add, categories, movements, budgets, people, me, canShare, money, currency } = useDemo();
   // Por defecto, la persona que se está viendo en el menú; si no hay ninguna, quien registra.
   const viewing = personFilter(Route.useSearch().persona, people);
   const [person, setPerson] = useState<string | null>(null);
@@ -257,7 +252,7 @@ function Register() {
               <label className="form-label amount-label">
                 ¿Cuánto?
                 <div className="amount-input big">
-                  <span>$</span>
+                  <span>{currency.symbol}</span>
                   <input
                     aria-label="Importe"
                     type="number"
@@ -270,7 +265,7 @@ function Register() {
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                   />
-                  <span>USD</span>
+                  <span>{currency.code}</span>
                 </div>
               </label>
               <div className="type-options">

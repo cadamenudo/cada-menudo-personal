@@ -38,11 +38,11 @@ use the editor.
 - Prototype data lives only in React context and is explicitly labelled as temporary; no live account, website, or repository is changed.
 - Personal uses violet, Business-inspired DM Sans and clear cards; avoid duplicate navigation.
 - Use the uploaded logo at intrinsic proportions for desktop/mobile; favicon is a padded local PNG.
-- Category seed data and its pure rules live in `src/components/personal/categories.ts`; screens read them through the demo context, so the register form and the category manager never disagree.
+- categories.ts owns category seeds/rules; register and manager read the same demo context.
 - The Excel file is built in the browser with `write-excel-file`, loaded on demand and prepared before the click, so the download keeps its user gesture on phones.
 - The shell mirrors the Business layout: active-space pill and the primary register button live in the sidebar, the account pill and exit button in the top bar; pages do not repeat the register button.
 - The chosen period lives in URL search params validated on the root route and kept across pages with `retainSearchParams`; `periods.ts` resolves them, so every screen and the export filter by the same range. Always set period params explicitly (retained params cannot be cleared by omission).
-- Example movements carry ISO dates and totals are always derived from them; the prototype's "today" is the fixed `TODAY` constant.
+- Movements use ISO dates and derived totals; prototype today is the fixed TODAY constant.
 - Movement grouping is the pure `groupByCategory` in `src/components/personal/movements.ts`; edits, deletes and per-movement recurrence go through the demo context so Inicio, Movimientos and the export stay in sync.
 - Dictation parsing and receipt acceptance are pure rules in `src/components/personal/dictation.ts`; receipts are in-memory object URLs on the movement until a real backend stores them.
 - Budget rules (80 % warning threshold, typical spend, totals) are pure functions in `src/components/personal/budgets.ts`; limits are keyed by expense category name in the demo context and always apply to the current month, independent of the chosen period.
@@ -55,3 +55,4 @@ use the editor.
 - Rename people through the demo context with stable IDs so filters, movements and exports retain their assignments; Perfil and Mi familia use the same name. With one visible person, Espacio activo offers only that person without overriding mobile shared filters. Key profile drafts by viewer so switching viewers never saves another person's draft.
 
 - Scope account desktop grids to profile/subscription; preserve mobile stacking and access.
+- currencies.ts owns currency symbols and pure formatting; demo context scopes selection per viewer. All UI and Excel use it without conversion.

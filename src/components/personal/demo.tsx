@@ -1,3 +1,4 @@
+import { currencyFor, formatMoney, type Currency, type CurrencyCode } from "./currencies";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import {
   initialCategories,
@@ -104,8 +105,7 @@ const yearOfExamples = (): Movement[] => {
     .reverse();
 };
 export const initialMovements: Movement[] = yearOfExamples();
-export const money = (n: number) =>
-  new Intl.NumberFormat("es-US", { style: "currency", currency: "USD" }).format(n);
+export const money = (n: number) => formatMoney(n);
 /** Disponible del mes: ingresos menos gastos menos ahorro. */
 export const available = (income: number, expenses: number, savings: number) =>
   income - expenses - savings;
@@ -113,6 +113,10 @@ export function validAmount(value: string) {
   return Number.isFinite(Number(value)) && Number(value) > 0;
 }
 type Demo = {
+  currency: Currency;
+  setCurrency: (code: CurrencyCode) => void;
+  money: (amount: number) => string;
+  wholeMoney: (amount: number) => string;
   goals: Goal[];
   addGoal: (input: GoalInput) => void;
   addContribution: (id: string, input: Omit<Contribution, "id">) => void;
@@ -148,6 +152,10 @@ type Demo = {
   removePerson: (id: string) => void;
 };
 const DemoContext = createContext<Demo>({
+  currency: currencyFor("USD"),
+  setCurrency: () => {},
+  money,
+  wholeMoney: (amount) => formatMoney(amount, "USD", true),
   goals: initialGoals,
   addGoal: () => {},
   addContribution: () => {},
@@ -186,11 +194,17 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [viewer, setViewer] = useState(ME);
   // «Ver como» solo vale para quien tiene acceso; si lo pierde, se vuelve a la vista del titular.
   const me = family.some((p) => p.id === viewer && p.access === "activo") ? viewer : ME;
+  const [currencyByViewer, setCurrencyByViewer] = useState<Record<string, CurrencyCode>>({});
+  const currency = currencyFor(currencyByViewer[me] ?? "USD");
   const people = visiblePeople(family, me, sharing);
   const movements = visibleTo(allMovements, me, family, sharing);
   return (
     <DemoContext.Provider
       value={{
+        currency,
+        setCurrency: (code) => setCurrencyByViewer((prev) => ({ ...prev, [me]: code })),
+        money: (amount) => formatMoney(amount, currency.code),
+        wholeMoney: (amount) => formatMoney(amount, currency.code, true),
         goals: visibleTo(allGoals, me, family, sharing),
         addGoal: (input) => {
           if (

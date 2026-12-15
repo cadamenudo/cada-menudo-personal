@@ -27,7 +27,7 @@ import {
   TODAY,
   totals,
 } from "@/components/personal/periods";
-import { available, money, pageHead, useDemo, type Movement } from "@/components/personal/demo";
+import { available, pageHead, useDemo, type Movement } from "@/components/personal/demo";
 import { budgetRows } from "@/components/personal/budgets";
 import { goalProgress } from "@/components/personal/goals";
 import { PersonFilter } from "@/components/personal/person";
@@ -46,6 +46,7 @@ function MovementRows({
   people: Person[];
   me: string;
 }) {
+  const { money } = useDemo();
   const icons = [ShoppingBasket, Coffee, Briefcase, Wifi, Car];
   return (
     <div className="movement-list">
@@ -81,7 +82,7 @@ function MovementRows({
   );
 }
 function Home() {
-  const { movements, budgets, people, me, canShare, goals } = useDemo();
+  const { movements, budgets, people, me, canShare, goals, money } = useDemo();
   // El presupuesto siempre es del mes en curso; se muestra la categoría más cerca de su límite.
   const tightest = budgetRows(movements, budgets)[0];
   const search = Route.useSearch();
@@ -304,7 +305,7 @@ function Home() {
                 <strong>Internet de casa</strong>
                 <small>En 5 días · Servicios</small>
               </div>
-              <strong>$45.00</strong>
+              <strong>{money(45)}</strong>
             </div>
             <p className="reminder-note">Un recordatorio hoy, una cosa menos mañana.</p>
             <SectionLink to="/mas">Ver recordatorios</SectionLink>

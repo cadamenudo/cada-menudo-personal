@@ -13,6 +13,7 @@ import {
   ArrowUpRight,
   CircleHelp,
   X,
+  LogOut,
 } from "lucide-react";
 const items = [
   { to: "/" as const, label: "Inicio", icon: House },
@@ -25,7 +26,8 @@ export function PersonalShell({ children }: { children: ReactNode }) {
   const location = useRouterState({ select: (s) => s.location.pathname });
   // Categorías vive dentro de Más, así que Más queda marcado mientras se consulta.
   const path = location === "/categorias" ? "/mas" : location;
-  const [notice, setNotice] = useState(false);
+  const [panel, setPanel] = useState<"" | "notice" | "account" | "exit">("");
+  const toggle = (name: "notice" | "account" | "exit") => setPanel(panel === name ? "" : name);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   return (
@@ -40,9 +42,18 @@ export function PersonalShell({ children }: { children: ReactNode }) {
             fetchPriority="high"
           />
         </Link>
-        <div className="space-label">
-          <span className="space-dot" /> Mi espacio personal <ChevronDown size={15} />
-        </div>
+        <label className="space-picker">
+          Espacio activo
+          <span className="space-select">
+            <select defaultValue="personal">
+              <option value="personal">Mi espacio personal</option>
+            </select>
+            <ChevronDown size={17} />
+          </span>
+        </label>
+        <Link to="/registrar" className="button primary sidebar-register">
+          <Plus size={19} /> Registrar movimiento
+        </Link>
         <div className="nav-caption">TU DINERO, EN ORDEN</div>
         <nav aria-label="Navegación principal">
           {items
@@ -69,16 +80,6 @@ export function PersonalShell({ children }: { children: ReactNode }) {
         <Link className="help-link" to="/mas">
           <CircleHelp size={18} /> Ayuda y más
         </Link>
-        <div className="sidebar-profile">
-          <span className="avatar">CM</span>
-          <div>
-            <strong>Mi cuenta</strong>
-            <small>Espacio de ejemplo</small>
-          </div>
-          <Link to="/mas" aria-label="Ver opciones de cuenta">
-            <Ellipsis size={20} />
-          </Link>
-        </div>
       </aside>
       <div className="app-main">
         <header className="topbar">
@@ -98,28 +99,57 @@ export function PersonalShell({ children }: { children: ReactNode }) {
             <button
               className="icon-button"
               aria-label="Ver notificaciones"
-              onClick={() => setNotice(!notice)}
+              onClick={() => toggle("notice")}
             >
               <Bell size={20} />
               <span className="notification-dot" />
             </button>
-            <Link to="/mas" className="avatar" aria-label="Mi cuenta">
-              CM
-            </Link>
+            <button
+              className="account-pill"
+              aria-haspopup="menu"
+              aria-expanded={panel === "account"}
+              aria-label="Mi cuenta"
+              onClick={() => toggle("account")}
+            >
+              <span className="avatar">CM</span>
+              <span className="pill-text">Mi cuenta</span>
+              <ChevronDown size={17} />
+            </button>
+            <button className="exit-pill" aria-label="Salir" onClick={() => toggle("exit")}>
+              <LogOut size={17} />
+              <span className="pill-text">Salir</span>
+            </button>
           </div>
         </header>
-        {notice && (
-          <div className="notification-panel">
-            <button
-              aria-label="Cerrar notificaciones"
-              className="icon-button"
-              onClick={() => setNotice(false)}
-            >
+        {panel === "account" && (
+          <div className="notification-panel account-menu" role="menu">
+            <small>Espacio de ejemplo</small>
+            <Link role="menuitem" to="/mas" onClick={() => setPanel("")}>
+              Mi cuenta y más opciones
+            </Link>
+            <Link role="menuitem" to="/categorias" onClick={() => setPanel("")}>
+              Mis categorías
+            </Link>
+          </div>
+        )}
+        {(panel === "notice" || panel === "exit") && (
+          <div className="notification-panel" role="status">
+            <button aria-label="Cerrar aviso" className="icon-button" onClick={() => setPanel("")}>
               <X size={17} />
             </button>
-            <strong>Todo a su tiempo</strong>
-            <p>Tu próximo pago de internet es el 20 de diciembre.</p>
-            <small>Recordatorio de ejemplo</small>
+            {panel === "notice" ? (
+              <>
+                <strong>Todo a su tiempo</strong>
+                <p>Tu próximo pago de internet es el 20 de diciembre.</p>
+                <small>Recordatorio de ejemplo</small>
+              </>
+            ) : (
+              <>
+                <strong>Aquí cerrarías tu sesión</strong>
+                <p>En esta propuesta no hay una cuenta real, así que no hay sesión que cerrar.</p>
+                <small>Vista de ejemplo</small>
+              </>
+            )}
           </div>
         )}
         <main className="page-content" data-testid={ready ? "app-ready" : "app-loading"}>
@@ -169,13 +199,6 @@ export function PageHeading({
       </div>
       {action}
     </div>
-  );
-}
-export function RegisterLink() {
-  return (
-    <Link to="/registrar" className="button primary">
-      <Plus size={19} /> Registrar movimiento
-    </Link>
   );
 }
 export function SectionLink({

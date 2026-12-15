@@ -8,7 +8,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { PageHeading, RegisterLink } from "@/components/personal/shell";
+import { PageHeading } from "@/components/personal/shell";
 import { money, pageHead, useDemo } from "@/components/personal/demo";
 import { kindLabel, kinds } from "@/components/personal/categories";
 import { deliverFile, movementsWorkbook } from "@/components/personal/export";
@@ -57,7 +57,6 @@ function Movements() {
         eyebrow="CADA MOVIMIENTO CUENTA"
         title="Lo que entra, lo que sale y lo que guardas."
         description="Tu día a día, sin perder el hilo."
-        action={<RegisterLink />}
       />
       <section className="panel">
         <div className="list-toolbar">

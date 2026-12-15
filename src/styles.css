@@ -1774,3 +1774,127 @@ h3 {
     width: 100%;
   }
 }
+
+/* Modelo de Cada Menudo Business: espacio activo, registrar y cuenta en píldoras */
+.space-picker {
+  display: block;
+  margin-top: 28px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.space-select {
+  position: relative;
+  display: block;
+  margin-top: 8px;
+}
+.space-select select {
+  appearance: none;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  padding: 12px 38px 12px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+.space-select svg {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--muted-foreground);
+}
+.sidebar-register {
+  margin-top: 14px;
+  border-radius: 999px;
+  padding: 14px 16px;
+  font-size: 13px;
+  box-shadow: 0 6px 16px color-mix(in oklab, var(--primary) 25%, transparent);
+}
+.nav-caption {
+  padding-top: 26px;
+}
+.help-link {
+  padding-bottom: 28px;
+}
+.topbar-actions {
+  gap: 12px;
+}
+.account-pill,
+.exit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 700;
+}
+.account-pill {
+  padding: 0 14px 0 5px;
+}
+.account-pill > svg {
+  color: var(--muted-foreground);
+}
+.account-pill .avatar {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.exit-pill {
+  padding: 0 16px;
+}
+.account-pill:hover,
+.exit-pill:hover {
+  border-color: var(--primary);
+}
+.account-menu {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  min-width: 220px;
+  right: 110px;
+}
+.account-menu small {
+  color: var(--muted-foreground);
+  font-size: 10px;
+  padding: 2px 10px 8px;
+}
+.account-menu a {
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.account-menu a:hover {
+  background: var(--soft-violet);
+  color: var(--primary);
+}
+@media (max-width: 760px) {
+  .pill-text {
+    display: none;
+  }
+  .account-pill,
+  .exit-pill {
+    height: 40px;
+  }
+  .account-pill {
+    padding-right: 9px;
+    gap: 5px;
+  }
+  .exit-pill {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .topbar-actions {
+    gap: 7px;
+  }
+  .account-menu {
+    right: 15px;
+  }
+}

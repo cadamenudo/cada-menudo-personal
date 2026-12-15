@@ -18,7 +18,7 @@ import {
   CalendarDays,
 } from "lucide-react";
 import { useState } from "react";
-import { PageHeading, RegisterLink, SectionLink } from "@/components/personal/shell";
+import { PageHeading, SectionLink } from "@/components/personal/shell";
 import {
   available,
   initialMovements,
@@ -78,7 +78,6 @@ function Home() {
         eyebrow="UN POCO MÁS DE CLARIDAD, CADA DÍA"
         title="Tu dinero, más tranquilo."
         description="Todo lo importante, en un solo lugar."
-        action={<RegisterLink />}
       />
       <div className="period-row">
         <span className="section-label">Así va tu mes</span>

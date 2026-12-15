@@ -36,3 +36,4 @@ use the editor.
 - Shared desktop and mobile branding uses the uploaded logo asset with intrinsic dimensions; the favicon is a padded local PNG from the same source to preserve proportions.
 - Category seed data and its pure rules live in `src/components/personal/categories.ts`; screens read them through the demo context, so the register form and the category manager never disagree.
 - The Excel file is built in the browser with `write-excel-file`, loaded on demand and prepared before the click, so the download keeps its user gesture on phones.
+- The shell mirrors the Business layout: active-space pill and the primary register button live in the sidebar, the account pill and exit button in the top bar; pages do not repeat the register button.

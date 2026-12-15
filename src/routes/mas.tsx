@@ -4,7 +4,6 @@ import {
   ChartPie,
   Tags,
   CalendarDays,
-  CreditCard,
   CircleHelp,
   User,
   ChevronRight,
@@ -37,13 +36,6 @@ function More() {
       icon: CalendarDays,
       detail:
         "Internet de casa · 20 de diciembre · $45.00. En la versión funcional podrás crear y ajustar tus recordatorios.",
-    },
-    {
-      name: "Mis deudas",
-      description: "Un paso a la vez, hacia más tranquilidad.",
-      icon: CreditCard,
-      detail:
-        "Aquí verás tus deudas, próximos pagos y el progreso para reducirlas. No hay deudas reales conectadas en esta propuesta.",
     },
     {
       name: "Mi cuenta",

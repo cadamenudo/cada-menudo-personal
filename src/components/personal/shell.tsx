@@ -22,7 +22,9 @@ const items = [
   { to: "/mas" as const, label: "Más", icon: Ellipsis },
 ];
 export function PersonalShell({ children }: { children: ReactNode }) {
-  const path = useRouterState({ select: (s) => s.location.pathname });
+  const location = useRouterState({ select: (s) => s.location.pathname });
+  // Categorías vive dentro de Más, así que Más queda marcado mientras se consulta.
+  const path = location === "/categorias" ? "/mas" : location;
   const [notice, setNotice] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -82,7 +84,11 @@ export function PersonalShell({ children }: { children: ReactNode }) {
         <header className="topbar">
           <span className="desktop-breadcrumb">
             Mi espacio <span>/</span>{" "}
-            <strong>{items.find((i) => i.to === path)?.label ?? "Personal"}</strong>
+            <strong>
+              {location === "/categorias"
+                ? "Categorías"
+                : (items.find((i) => i.to === path)?.label ?? "Personal")}
+            </strong>
           </span>
           <Link to="/" className="mobile-brand" aria-label="Cada Menudo Personal · Inicio">
             <img src={personalLogo.url} alt="Cada Menudo Personal" width={1012} height={483} />

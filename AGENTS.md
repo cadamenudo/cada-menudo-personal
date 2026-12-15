@@ -34,3 +34,5 @@ use the editor.
 - Prototype data lives only in React context and is explicitly labelled as temporary; no live account, website, or repository is changed.
 - Personal uses its own violet identity with Business-inspired DM Sans, clear cards, and a single home for each navigation concern.
 - Shared desktop and mobile branding uses the uploaded logo asset with intrinsic dimensions; the favicon is a padded local PNG from the same source to preserve proportions.
+- Category seed data and its pure rules live in `src/components/personal/categories.ts`; screens read them through the demo context, so the register form and the category manager never disagree.
+- The Excel file is built in the browser with `write-excel-file`, loaded on demand and prepared before the click, so the download keeps its user gesture on phones.

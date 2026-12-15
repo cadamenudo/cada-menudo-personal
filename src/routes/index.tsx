@@ -19,7 +19,14 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { PageHeading, RegisterLink, SectionLink } from "@/components/personal/shell";
-import { money, pageHead, useDemo, type Movement } from "@/components/personal/demo";
+import {
+  available,
+  initialMovements,
+  money,
+  pageHead,
+  useDemo,
+  type Movement,
+} from "@/components/personal/demo";
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead("Inicio", "Tu dinero más claro. Revisa tus movimientos y avanza hacia tus metas."),
@@ -33,17 +40,19 @@ function MovementRows({ movements }: { movements: Movement[] }) {
         const Icon = icons[index % icons.length] ?? Wallet;
         return (
           <Link to="/movimientos" className="movement-row" key={m.id}>
-            <span className={`movement-icon ${m.type === "ingreso" ? "green" : ""}`}>
+            <span
+              className={`movement-icon ${m.type === "ingreso" ? "green" : m.type === "ahorro" ? "gold" : ""}`}
+            >
               <Icon size={20} />
             </span>
             <div className="movement-name">
               <strong>{m.name}</strong>
               <span>
-                {m.category} <span className="separator">·</span> {m.date}
+                {m.subcategory} <span className="separator">·</span> {m.date}
               </span>
             </div>
             <strong className={`movement-amount ${m.type === "ingreso" ? "positive" : ""}`}>
-              {m.type === "ingreso" ? "+" : "−"}
+              {m.type === "ingreso" ? "+" : m.type === "gasto" ? "−" : ""}
               {money(m.amount)}
             </strong>
           </Link>
@@ -56,11 +65,13 @@ function Home() {
   const { movements } = useDemo();
   const [month, setMonth] = useState(12);
   const monthName = month === 12 ? "Diciembre" : "Noviembre";
-  const added = movements.filter((m) => m.id > 5);
+  const added = movements.filter((m) => m.id > initialMovements.length);
   const income =
     3200 + added.filter((m) => m.type === "ingreso").reduce((sum, m) => sum + m.amount, 0);
   const expenses =
     1485.9 + added.filter((m) => m.type === "gasto").reduce((sum, m) => sum + m.amount, 0);
+  const savings =
+    450 + added.filter((m) => m.type === "ahorro").reduce((sum, m) => sum + m.amount, 0);
   return (
     <>
       <PageHeading
@@ -98,9 +109,13 @@ function Home() {
             <span>Disponible este mes</span>
             <Wallet size={22} />
           </div>
-          <div className="balance-value">{money(month === 12 ? income - expenses : 1520)}</div>
+          <div className="balance-value">
+            {money(
+              month === 12 ? available(income, expenses, savings) : available(3000, 1480, 350),
+            )}
+          </div>
           <div className="balance-note">
-            <span className="balance-check">✓</span> Tus ingresos menos tus gastos
+            <span className="balance-check">✓</span> Tus ingresos menos tus gastos y tu ahorro
           </div>
           <div className="balance-decoration" />
         </div>
@@ -126,8 +141,8 @@ function Home() {
           <span className="stat-icon violet">
             <PiggyBank size={21} />
           </span>
-          <span>En tus metas</span>
-          <strong>{money(month === 12 ? 450 : 350)}</strong>
+          <span>Ahorro</span>
+          <strong>{money(month === 12 ? savings : 350)}</strong>
           <small>Ya reservado para tus sueños</small>
         </div>
       </section>

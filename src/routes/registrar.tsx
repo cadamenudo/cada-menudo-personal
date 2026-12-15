@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Check, ArrowDownLeft, ArrowUpRight, Info } from "lucide-react";
+import { Check, ArrowDownLeft, ArrowUpRight, Info, PiggyBank } from "lucide-react";
 import { PageHeading } from "@/components/personal/shell";
 import { pageHead, useDemo, validAmount } from "@/components/personal/demo";
+import { availableCategories, type Kind } from "@/components/personal/categories";
 export const Route = createFileRoute("/registrar")({
   head: () =>
     pageHead(
@@ -12,11 +13,15 @@ export const Route = createFileRoute("/registrar")({
   component: Register,
 });
 function Register() {
-  const { add } = useDemo();
-  const [type, setType] = useState<"gasto" | "ingreso">("gasto");
+  const { add, categories } = useDemo();
+  const [type, setType] = useState<Kind>("gasto");
   const [amount, setAmount] = useState("");
   const [name, setName] = useState("");
-  const [category, setCategory] = useState("Alimentación");
+  const [chosen, setChosen] = useState("");
+  const options = availableCategories(categories, type).flatMap((c) =>
+    c.subs.map((s) => ({ id: s.id, category: c.name, subcategory: s.name })),
+  );
+  const choice = options.find((o) => o.id === chosen) ?? options[0];
   const [done, setDone] = useState(false);
   return (
     <>
@@ -55,36 +60,40 @@ function Register() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (validAmount(amount) && name.trim()) {
-                add({ name: name.trim(), amount: Number(amount), category, type });
+              if (validAmount(amount) && name.trim() && choice) {
+                add({
+                  name: name.trim(),
+                  amount: Number(amount),
+                  category: choice.category,
+                  subcategory: choice.subcategory,
+                  type,
+                });
                 setDone(true);
               }
             }}
           >
             <h2>Nuevo movimiento</h2>
             <div className="type-options">
-              <button
-                type="button"
-                aria-pressed={type === "gasto"}
-                className={type === "gasto" ? "selected" : ""}
-                onClick={() => {
-                  setType("gasto");
-                  setCategory("Alimentación");
-                }}
-              >
-                <ArrowUpRight size={20} /> Un gasto
-              </button>
-              <button
-                type="button"
-                aria-pressed={type === "ingreso"}
-                className={type === "ingreso" ? "selected" : ""}
-                onClick={() => {
-                  setType("ingreso");
-                  setCategory("Trabajo");
-                }}
-              >
-                <ArrowDownLeft size={20} /> Un ingreso
-              </button>
+              {(
+                [
+                  { value: "ingreso", label: "Ingreso", icon: ArrowDownLeft },
+                  { value: "gasto", label: "Gasto", icon: ArrowUpRight },
+                  { value: "ahorro", label: "Ahorro", icon: PiggyBank },
+                ] as const
+              ).map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  aria-pressed={type === o.value}
+                  className={type === o.value ? "selected" : ""}
+                  onClick={() => {
+                    setType(o.value);
+                    setChosen("");
+                  }}
+                >
+                  <o.icon size={20} /> {o.label}
+                </button>
+              ))}
             </div>
             <label className="form-label">
               ¿Cuánto?
@@ -115,19 +124,29 @@ function Register() {
             </label>
             <label className="form-label">
               Categoría
-              <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                {(type === "gasto"
-                  ? ["Alimentación", "Transporte", "Servicios", "Ocio", "Hogar", "Otros"]
-                  : ["Trabajo", "Ingreso extra", "Otros"]
-                ).map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
+              {choice ? (
+                <select value={choice.id} onChange={(e) => setChosen(e.target.value)}>
+                  {availableCategories(categories, type).map((c) => (
+                    <optgroup key={c.id} label={c.name}>
+                      {c.subs.map((sub) => (
+                        <option key={sub.id} value={sub.id}>
+                          {sub.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              ) : (
+                <span className="form-warning">No tienes categorías encendidas de este tipo.</span>
+              )}
+              <Link to="/categorias" search={{ tipo: type }} className="text-link">
+                Administrar mis categorías
+              </Link>
             </label>
             <p className="form-note">
               <Info size={17} /> Se añadirá como un movimiento de hoy, solo en esta propuesta.
             </p>
-            <button type="submit" className="button primary full">
+            <button type="submit" className="button primary full" disabled={!choice}>
               Añadir movimiento de ejemplo
             </button>
             <Link to="/" className="cancel-link">

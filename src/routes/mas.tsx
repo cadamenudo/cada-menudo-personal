@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   ChartPie,
+  Tags,
   CalendarDays,
   CreditCard,
   CircleHelp,
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/mas")({
   head: () =>
     pageHead(
       "Más",
-      "Encuentra presupuestos, recordatorios y otras opciones de tu espacio personal.",
+      "Encuentra categorías, presupuestos, recordatorios y otras opciones de tu espacio personal.",
     ),
   component: More,
 });
@@ -67,6 +68,16 @@ function More() {
         description="Más herramientas cuando las necesites. Sin llenar tu inicio."
       />
       <div className="more-grid">
+        <Link to="/categorias" className="panel more-option">
+          <span className="movement-icon">
+            <Tags size={24} />
+          </span>
+          <div>
+            <h2>Categorías</h2>
+            <p>Enciende las que usas, añade las tuyas y programa pagos recurrentes.</p>
+          </div>
+          <ChevronRight size={20} />
+        </Link>
         {options.map((o) => (
           <button className="panel more-option" key={o.name} onClick={() => setSelected(o.name)}>
             <span className="movement-icon">

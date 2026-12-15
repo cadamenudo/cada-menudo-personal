@@ -2883,7 +2883,7 @@ button.budget-head {
 }
 .analysis-grid {
   display: grid;
-  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
   gap: 36px;
   align-items: center;
   margin-top: 8px;
@@ -2910,34 +2910,42 @@ button.budget-head {
   filter: brightness(0.95);
   outline: none;
 }
-.donut-center {
-  pointer-events: none;
+.donut-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.donut-readout-slot {
+  min-width: 0;
 }
 .donut-detail {
-  width: 120px;
   max-width: 100%;
   display: grid;
-  gap: 4px;
-  justify-items: center;
+  gap: 6px;
+  padding: 14px 12px;
+  border-radius: 12px;
+  background: color-mix(in oklch, var(--viz) 10%, var(--card));
 }
-.donut-center .donut-detail > span {
-  font-size: 10px;
-  max-width: 110px;
-  text-align: center;
+.donut-detail > span {
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 .donut-detail > strong {
-  font-size: 20px;
+  font-size: clamp(18px, 2vw, 24px);
+  overflow-wrap: anywhere;
 }
 .donut-detail > b {
-  color: var(--primary);
+  color: var(--viz);
   font-size: 18px;
 }
 .donut-detail > small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
+  overflow-wrap: anywhere;
 }
 .month-detail-button {
   display: block;
@@ -2986,20 +2994,12 @@ button.budget-head {
   color: var(--detail-color);
   font-size: 12px;
 }
-.donut-center {
-  position: absolute;
-  inset: 0;
+.donut-detail.donut-total {
   display: grid;
-  place-content: center;
-  text-align: center;
-  gap: 2px;
+  background: var(--detail-background);
 }
-.donut-center span {
-  font-size: 12px;
-  color: var(--muted-foreground);
-}
-.donut-center strong {
-  font-size: 24px;
+.donut-total > b {
+  color: var(--detail-color);
 }
 .slice-list {
   list-style: none;
@@ -3143,6 +3143,13 @@ button.budget-head {
   }
 }
 @media (max-width: 760px) {
+  .donut-summary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 12px;
+  }
+  .donut-detail > span {
+    font-size: 12px;
+  }
   .analysis-link .text-link {
     font-size: 0;
     gap: 0;

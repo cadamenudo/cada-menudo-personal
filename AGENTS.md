@@ -31,6 +31,7 @@ use the editor.
 
 ## Personal prototype
 - Analysis chart details respond to mouse, touch and keyboard without navigation; slice shares use the current breakdown, monthly shares use the sum of displayed months, and selection is scoped to the current filters to avoid stale details.
+- Keep donut title, amount and share in a separate side readout, never inside the ring, so long names cannot distort the chart.
 - Goals and contributions live in the demo context with pure rules in `goals.ts`; Metas and Inicio derive the same progress and respect family visibility. Contributions update only the goal, avoiding duplicate savings movements.
 - Shared navigation and demo state wrap the root Outlet; each content section has its own route, so navigation and back/forward remain consistent.
 - Prototype data lives only in React context and is explicitly labelled as temporary; no live account, website, or repository is changed.

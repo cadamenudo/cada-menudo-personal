@@ -170,12 +170,13 @@ function Analysis() {
             </div>
             <div className="analysis-grid">
               <div
-                className="donut"
+                className="donut-summary"
                 onPointerLeave={(e) => {
                   if (e.pointerType === "mouse") clear();
                 }}
               >
-                <svg viewBox="0 0 120 120" role="group" aria-label={`Reparto de ${what}`}>
+                <div className="donut">
+                  <svg viewBox="0 0 120 120" role="group" aria-label={`Reparto de ${what}`}>
                   <g transform="rotate(-90 60 60)">
                     {slices.map((s, i) => {
                       const length = Math.max(0, s.share * C - (slices.length > 1 ? 1.5 : 0));
@@ -216,20 +217,23 @@ function Analysis() {
                       );
                     })}
                   </g>
-                </svg>
-                <div className="donut-center">
+                  </svg>
+                </div>
+                <div className="donut-readout-slot">
                   {selectedSlice ? (
-                    <div id="donut-detail" role="tooltip" className="donut-detail">
+                    <div id="donut-detail" role="tooltip" className={`donut-detail viz-${(slices.indexOf(selectedSlice) % COLORS) + 1}`}>
                       <span>{selectedSlice.name}</span>
                       <strong>{money(selectedSlice.total)}</strong>
                       <b>{percent(selectedSlice.share)}</b>
                       <small>de {cat ?? ofWhat[kind]}</small>
                     </div>
                   ) : (
-                    <>
+                    <div className={`donut-detail donut-total chart-readout ${kind}`}>
                       <span>Total</span>
                       <strong>{wholeMoney(total)}</strong>
-                    </>
+                      <b>100 %</b>
+                      <small>Pasa el cursor o toca una porción.</small>
+                    </div>
                   )}
                 </div>
               </div>

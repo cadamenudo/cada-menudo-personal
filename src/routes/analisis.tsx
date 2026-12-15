@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PageHeading } from "@/components/personal/shell";
 import { PeriodPicker } from "@/components/personal/period";
 import { pageHead, useDemo } from "@/components/personal/demo";
@@ -87,6 +87,11 @@ function Analysis() {
   const monthlyTotal = months.reduce((sum, m) => sum + m[kind], 0);
   const select = (chart: "donut" | "month", name: string) => setSelection({ scope, chart, name });
   const clear = () => setSelection(null);
+  const detailList = useRef<HTMLDivElement>(null);
+  async function openCategory(name: string) {
+    await navigate({ search: { tipo: kind, cat: name }, resetScroll: false });
+    detailList.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
   let offset = 0;
   return (
     <>
@@ -157,7 +162,7 @@ function Analysis() {
                 <button
                   type="button"
                   className="text-link"
-                  onClick={() => void navigate({ search: { tipo: kind } })}
+                  onClick={() => void navigate({ search: { tipo: kind }, resetScroll: false })}
                 >
                   <ArrowLeft size={16} /> Volver a todas
                 </button>
@@ -228,50 +233,53 @@ function Analysis() {
                   )}
                 </div>
               </div>
-              <ul className="slice-list">
-                {slices.map((s, i) => {
-                  const body = (
-                    <>
-                      <span className={`slice-dot viz-${(i % COLORS) + 1}`} />
-                      <span className="slice-name">
-                        <strong>{s.name}</strong>
-                        <span className="slice-bar">
-                          <span
-                            className={`viz-${(i % COLORS) + 1}`}
-                            style={{ width: `${Math.max(2, s.share * 100)}%` }}
-                          />
+              <div ref={detailList} className="analysis-details">
+                {cat && <h3>Subcategorías de {cat}</h3>}
+                <ul className="slice-list">
+                  {slices.map((s, i) => {
+                    const body = (
+                      <>
+                        <span className={`slice-dot viz-${(i % COLORS) + 1}`} />
+                        <span className="slice-name">
+                          <strong>{s.name}</strong>
+                          <span className="slice-bar">
+                            <span
+                              className={`viz-${(i % COLORS) + 1}`}
+                              style={{ width: `${Math.max(2, s.share * 100)}%` }}
+                            />
+                          </span>
                         </span>
-                      </span>
-                      <span className="slice-figures">
-                        <strong>{money(s.total)}</strong>
-                        <span>{percent(s.share)}</span>
-                      </span>
-                      <ChevronRight size={18} />
-                    </>
-                  );
-                  return (
-                    <li key={s.name}>
-                      {cat ? (
-                        <Link
-                          to="/movimientos"
-                          search={{ q: s.name, tipo: kind }}
-                          aria-label={`Ver movimientos de ${s.name}`}
-                        >
-                          {body}
-                        </Link>
-                      ) : (
-                        <button
-                          type="button"
-                          aria-label={`Ver subcategorías de ${s.name}`}
-                          onClick={() => void navigate({ search: { tipo: kind, cat: s.name } })}
-                        >
-                          {body}
-                        </button>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+                        <span className="slice-figures">
+                          <strong>{money(s.total)}</strong>
+                          <span>{percent(s.share)}</span>
+                        </span>
+                        <ChevronRight size={18} />
+                      </>
+                    );
+                    return (
+                      <li key={s.name}>
+                        {cat ? (
+                          <Link
+                            to="/movimientos"
+                            search={{ q: s.name, tipo: kind }}
+                            aria-label={`Ver movimientos de ${s.name}`}
+                          >
+                            {body}
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            aria-label={`Ver subcategorías de ${s.name}`}
+                            onClick={() => void openCategory(s.name)}
+                          >
+                            {body}
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             </div>
           </section>
           <section className="panel month-chart-panel">

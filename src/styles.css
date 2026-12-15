@@ -2914,18 +2914,22 @@ button.budget-head {
   pointer-events: none;
 }
 .donut-detail {
-  max-width: 155px;
+  width: 120px;
+  max-width: 100%;
   display: grid;
   gap: 4px;
   justify-items: center;
 }
-.donut-detail > span {
+.donut-center .donut-detail > span {
+  font-size: 10px;
+  max-width: 110px;
+  text-align: center;
   font-weight: 600;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .donut-detail > strong {
-  font-size: 21px;
+  font-size: 20px;
 }
 .donut-detail > b {
   color: var(--primary);
@@ -3041,9 +3045,28 @@ button.budget-head {
 }
 .slice-name strong {
   font-size: 14px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.analysis-details {
+  min-width: 0;
+  scroll-margin-top: 90px;
+}
+.analysis-details h3 {
+  font-size: 16px;
+  line-height: 1.4;
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+.analysis-panel .panel-heading {
+  flex-wrap: wrap;
+}
+.analysis-panel .panel-heading > div {
+  min-width: 0;
+}
+.analysis-panel h2,
+.month-chart-panel h2 {
+  overflow-wrap: anywhere;
 }
 .slice-bar {
   height: 5px;

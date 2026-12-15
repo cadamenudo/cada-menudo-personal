@@ -310,7 +310,7 @@ function Movements() {
                   }
                 >
                   <span
-                    className={`movement-icon ${g.kind === "ingreso" ? "green" : g.kind === "ahorro" ? "gold" : ""}`}
+                    className={`movement-icon ${g.kind === "ingreso" ? "green" : g.kind === "ahorro" ? "violet" : "peach"}`}
                   >
                     {g.kind === "ingreso" ? (
                       <ArrowDownLeft size={20} />

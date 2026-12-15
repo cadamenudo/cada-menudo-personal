@@ -43,7 +43,7 @@ function MovementRows({ movements }: { movements: Movement[] }) {
         return (
           <Link to="/movimientos" className="movement-row" key={m.id}>
             <span
-              className={`movement-icon ${m.type === "ingreso" ? "green" : m.type === "ahorro" ? "gold" : ""}`}
+              className={`movement-icon ${m.type === "ingreso" ? "green" : m.type === "ahorro" ? "violet" : "peach"}`}
             >
               <Icon size={20} />
             </span>

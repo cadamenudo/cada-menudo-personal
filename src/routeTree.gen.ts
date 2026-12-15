@@ -16,8 +16,10 @@ import { Route as FamiliaRouteImport } from './routes/familia'
 import { Route as MasRouteImport } from './routes/mas'
 import { Route as MetasRouteImport } from './routes/metas'
 import { Route as MovimientosRouteImport } from './routes/movimientos'
+import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as PresupuestoRouteImport } from './routes/presupuesto'
 import { Route as RegistrarRouteImport } from './routes/registrar'
+import { Route as SuscripcionRouteImport } from './routes/suscripcion'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -54,6 +56,11 @@ const MovimientosRoute = MovimientosRouteImport.update({
   path: '/movimientos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PerfilRoute = PerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PresupuestoRoute = PresupuestoRouteImport.update({
   id: '/presupuesto',
   path: '/presupuesto',
@@ -62,6 +69,11 @@ const PresupuestoRoute = PresupuestoRouteImport.update({
 const RegistrarRoute = RegistrarRouteImport.update({
   id: '/registrar',
   path: '/registrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuscripcionRoute = SuscripcionRouteImport.update({
+  id: '/suscripcion',
+  path: '/suscripcion',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -73,8 +85,10 @@ export interface FileRoutesByFullPath {
   '/mas': typeof MasRoute
   '/metas': typeof MetasRoute
   '/movimientos': typeof MovimientosRoute
+  '/perfil': typeof PerfilRoute
   '/presupuesto': typeof PresupuestoRoute
   '/registrar': typeof RegistrarRoute
+  '/suscripcion': typeof SuscripcionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -84,8 +98,10 @@ export interface FileRoutesByTo {
   '/mas': typeof MasRoute
   '/metas': typeof MetasRoute
   '/movimientos': typeof MovimientosRoute
+  '/perfil': typeof PerfilRoute
   '/presupuesto': typeof PresupuestoRoute
   '/registrar': typeof RegistrarRoute
+  '/suscripcion': typeof SuscripcionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -96,8 +112,10 @@ export interface FileRoutesById {
   '/mas': typeof MasRoute
   '/metas': typeof MetasRoute
   '/movimientos': typeof MovimientosRoute
+  '/perfil': typeof PerfilRoute
   '/presupuesto': typeof PresupuestoRoute
   '/registrar': typeof RegistrarRoute
+  '/suscripcion': typeof SuscripcionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -109,8 +127,10 @@ export interface FileRouteTypes {
     | '/mas'
     | '/metas'
     | '/movimientos'
+    | '/perfil'
     | '/presupuesto'
     | '/registrar'
+    | '/suscripcion'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -120,8 +140,10 @@ export interface FileRouteTypes {
     | '/mas'
     | '/metas'
     | '/movimientos'
+    | '/perfil'
     | '/presupuesto'
     | '/registrar'
+    | '/suscripcion'
   id:
     | '__root__'
     | '/'
@@ -131,8 +153,10 @@ export interface FileRouteTypes {
     | '/mas'
     | '/metas'
     | '/movimientos'
+    | '/perfil'
     | '/presupuesto'
     | '/registrar'
+    | '/suscripcion'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -143,8 +167,10 @@ export interface RootRouteChildren {
   MasRoute: typeof MasRoute
   MetasRoute: typeof MetasRoute
   MovimientosRoute: typeof MovimientosRoute
+  PerfilRoute: typeof PerfilRoute
   PresupuestoRoute: typeof PresupuestoRoute
   RegistrarRoute: typeof RegistrarRoute
+  SuscripcionRoute: typeof SuscripcionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -198,6 +224,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MovimientosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/perfil': {
+      id: '/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/presupuesto': {
       id: '/presupuesto'
       path: '/presupuesto'
@@ -212,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegistrarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/suscripcion': {
+      id: '/suscripcion'
+      path: '/suscripcion'
+      fullPath: '/suscripcion'
+      preLoaderRoute: typeof SuscripcionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -223,8 +263,10 @@ const rootRouteChildren: RootRouteChildren = {
   MasRoute: MasRoute,
   MetasRoute: MetasRoute,
   MovimientosRoute: MovimientosRoute,
+  PerfilRoute: PerfilRoute,
   PresupuestoRoute: PresupuestoRoute,
   RegistrarRoute: RegistrarRoute,
+  SuscripcionRoute: SuscripcionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

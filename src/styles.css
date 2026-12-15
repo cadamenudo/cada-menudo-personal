@@ -3182,3 +3182,35 @@ button.budget-head {
     padding-left: 0;
   }
 }
+
+/* Perfil y Suscripción */
+.account-panel {
+  max-width: 620px;
+}
+.account-panel .form-note {
+  margin: 16px 0 0;
+}
+.account-facts {
+  display: grid;
+  margin: 0 0 20px;
+}
+.account-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+.account-facts dt {
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+}
+.account-facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.account-facts .text-link {
+  font-size: inherit;
+}

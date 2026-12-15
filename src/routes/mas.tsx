@@ -8,6 +8,7 @@ import {
   CalendarDays,
   CircleHelp,
   User,
+  CreditCard,
   ChevronRight,
   X,
   Info,
@@ -31,13 +32,6 @@ function More() {
       icon: CalendarDays,
       detail:
         "Internet de casa · 20 de diciembre · $45.00. En la versión funcional podrás crear y ajustar tus recordatorios.",
-    },
-    {
-      name: "Mi cuenta",
-      description: "Tu perfil y tus preferencias, en un solo lugar.",
-      icon: User,
-      detail:
-        "Esta propuesta usa un perfil de ejemplo y dólares estadounidenses. El acceso y las preferencias se conectarán después de validar las pantallas.",
     },
     {
       name: "Ayuda",
@@ -92,6 +86,26 @@ function More() {
           <div>
             <h2>Presupuesto</h2>
             <p>Pon un límite al mes en las categorías que quieras cuidar.</p>
+          </div>
+          <ChevronRight size={20} />
+        </Link>
+        <Link to="/perfil" className="panel more-option">
+          <span className="movement-icon">
+            <User size={24} />
+          </span>
+          <div>
+            <h2>Perfil</h2>
+            <p>Tu nombre, tu correo y tus preferencias.</p>
+          </div>
+          <ChevronRight size={20} />
+        </Link>
+        <Link to="/suscripcion" className="panel more-option">
+          <span className="movement-icon">
+            <CreditCard size={24} />
+          </span>
+          <div>
+            <h2>Suscripción</h2>
+            <p>Tu membresía, tu forma de pago y quién la usa.</p>
           </div>
           <ChevronRight size={20} />
         </Link>

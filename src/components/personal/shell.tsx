@@ -32,7 +32,9 @@ export function PersonalShell({ children }: { children: ReactNode }) {
     location === "/categorias" ||
     location === "/presupuesto" ||
     location === "/analisis" ||
-    location === "/familia"
+    location === "/familia" ||
+    location === "/perfil" ||
+    location === "/suscripcion"
       ? "/mas"
       : location;
   // En computadora Análisis tiene su propia entrada; en móvil se llega desde Inicio y Más.
@@ -163,11 +165,11 @@ export function PersonalShell({ children }: { children: ReactNode }) {
         {panel === "account" && (
           <div className="notification-panel account-menu" role="menu">
             <small>Espacio de ejemplo</small>
-            <Link role="menuitem" to="/mas" onClick={() => setPanel("")}>
-              Mi cuenta y más opciones
+            <Link role="menuitem" to="/perfil" onClick={() => setPanel("")}>
+              Perfil
             </Link>
-            <Link role="menuitem" to="/categorias" onClick={() => setPanel("")}>
-              Mis categorías
+            <Link role="menuitem" to="/suscripcion" onClick={() => setPanel("")}>
+              Suscripción
             </Link>
             {/* Con la misma membresía se pasa de Personal a Business; aquí solo se avisa. */}
             <button role="menuitem" onClick={() => setPanel("space")}>

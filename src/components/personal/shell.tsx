@@ -28,6 +28,8 @@ const items = [
   { to: "/metas" as const, label: "Metas", icon: Flag },
   { to: "/mas" as const, label: "Más", icon: Ellipsis },
 ];
+// Vista previa del proyecto Cada Menudo Business Compass (aún sin publicar).
+const BUSINESS_URL = "https://id-preview--f9c77cd4-8551-48ac-bf64-e3466109287d.lovable.app";
 export function PersonalShell({ children }: { children: ReactNode }) {
   const location = useRouterState({ select: (s) => s.location.pathname });
   // Categorías y Presupuesto viven dentro de Más, así que Más queda marcado mientras se consulta.
@@ -199,10 +201,16 @@ export function PersonalShell({ children }: { children: ReactNode }) {
             <Link role="menuitem" to="/suscripcion" onClick={() => setPanel("")}>
               Suscripción
             </Link>
-            {/* Con la misma membresía se pasa de Personal a Business; aquí solo se avisa. */}
-            <button role="menuitem" onClick={() => setPanel("space")}>
+            {/* Abre el proyecto Cada Menudo Business Compass; cambiar BUSINESS_URL cuando se publique. */}
+            <a
+              role="menuitem"
+              href={BUSINESS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setPanel("")}
+            >
               Ir a Cada Menudo Business
-            </button>
+            </a>
           </div>
         )}
         {(panel === "notice" || panel === "exit" || panel === "space") && (

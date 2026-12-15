@@ -2878,6 +2878,9 @@ button.budget-head {
 .analysis-tabs {
   margin-bottom: 0;
 }
+.analysis-view {
+  overflow-anchor: none;
+}
 .analysis-insight {
   margin: 18px 0;
 }

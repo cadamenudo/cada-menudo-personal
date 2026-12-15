@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight, Sparkles } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { PageHeading } from "@/components/personal/shell";
 import { PeriodPicker } from "@/components/personal/period";
 import { pageHead, useDemo } from "@/components/personal/demo";
@@ -87,10 +87,8 @@ function Analysis() {
   const monthlyTotal = months.reduce((sum, m) => sum + m[kind], 0);
   const select = (chart: "donut" | "month", name: string) => setSelection({ scope, chart, name });
   const clear = () => setSelection(null);
-  const detailList = useRef<HTMLDivElement>(null);
-  async function openCategory(name: string) {
-    await navigate({ search: { tipo: kind, cat: name }, resetScroll: false });
-    detailList.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  function openCategory(name: string) {
+    return navigate({ search: { tipo: kind, cat: name }, resetScroll: false });
   }
   function openSlice(name: string) {
     if (cat) {
@@ -101,7 +99,7 @@ function Analysis() {
   }
   let offset = 0;
   return (
-    <>
+    <div className="analysis-view">
       <PageHeading
         eyebrow="TU DINERO, A LA VISTA"
         title="Mira a dónde va tu dinero."
@@ -169,6 +167,7 @@ function Analysis() {
                 <button
                   type="button"
                   className="text-link"
+                  onPointerDown={(e) => e.preventDefault()}
                   onClick={() => void navigate({ search: { tipo: kind }, resetScroll: false })}
                 >
                   <ArrowLeft size={16} /> Volver a todas
@@ -212,6 +211,7 @@ function Analysis() {
                           }}
                           onFocus={() => select("donut", s.name)}
                           onBlur={clear}
+                          onPointerDown={(e) => e.preventDefault()}
                           onClick={() => openSlice(s.name)}
                           onKeyDown={(e) => {
                             if (e.key === "Enter" || e.key === " ") {
@@ -244,7 +244,7 @@ function Analysis() {
                   )}
                 </div>
               </div>
-              <div ref={detailList} className="analysis-details">
+              <div className="analysis-details">
                 {cat && <h3>Subcategorías de {cat}</h3>}
                 <ul className="slice-list">
                   {slices.map((s, i) => {
@@ -281,6 +281,7 @@ function Analysis() {
                           <button
                             type="button"
                             aria-label={`Ver subcategorías de ${s.name}`}
+                            onPointerDown={(e) => e.preventDefault()}
                             onClick={() => void openCategory(s.name)}
                           >
                             {body}
@@ -362,6 +363,6 @@ function Analysis() {
           </div>
         </section>
       )}
-    </>
+    </div>
   );
 }

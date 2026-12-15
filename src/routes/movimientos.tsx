@@ -6,13 +6,32 @@ import {
   FileSpreadsheet,
   PiggyBank,
   Wallet,
+  ChevronDown,
+  Pencil,
+  CalendarClock,
+  Trash2,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { PageHeading } from "@/components/personal/shell";
-import { money, pageHead, useDemo } from "@/components/personal/demo";
-import { kindLabel, kinds } from "@/components/personal/categories";
+import {
+  money,
+  pageHead,
+  useDemo,
+  validAmount,
+  type Movement,
+  type MovementEdit,
+} from "@/components/personal/demo";
+import {
+  kindLabel,
+  kindSingular,
+  kinds,
+  recurrenceLabel,
+  recurrences,
+  type Recurrence,
+} from "@/components/personal/categories";
+import { groupByCategory } from "@/components/personal/movements";
 import { PeriodPicker } from "@/components/personal/period";
-import { formatDay, inRange, resolvePeriod } from "@/components/personal/periods";
+import { TODAY, formatDate, inRange, resolvePeriod } from "@/components/personal/periods";
 import { deliverFile, movementsWorkbook } from "@/components/personal/export";
 export const Route = createFileRoute("/movimientos")({
   validateSearch: (s: Record<string, unknown>): { q?: string; tipo?: string } => ({
@@ -24,8 +43,156 @@ export const Route = createFileRoute("/movimientos")({
   component: Movements,
 });
 const fileName = "cada-menudo-movimientos.xlsx";
+type Action = "editar" | "programar" | "borrar";
+function MovementItem({
+  m,
+  action,
+  onAction,
+  onSave,
+  onRemove,
+}: {
+  m: Movement;
+  action: Action | null;
+  onAction: (action: Action | null) => void;
+  onSave: (changes: MovementEdit) => void;
+  onRemove: () => void;
+}) {
+  const [name, setName] = useState(m.name);
+  const [amount, setAmount] = useState(String(m.amount));
+  const [date, setDate] = useState(m.date);
+  const [recurrence, setRecurrence] = useState<Recurrence>(m.recurrence ?? "");
+  const toggle = (next: Action) => {
+    setName(m.name);
+    setAmount(String(m.amount));
+    setDate(m.date);
+    setRecurrence(m.recurrence ?? "");
+    onAction(action === next ? null : next);
+  };
+  const canSave = name.trim() !== "" && validAmount(amount) && date !== "" && date <= TODAY;
+  const submit = (e: FormEvent, changes: MovementEdit) => {
+    e.preventDefault();
+    onSave(changes);
+    onAction(null);
+  };
+  return (
+    <li className="group-item">
+      <div className="group-item-row">
+        <div className="movement-name">
+          <strong>{m.name}</strong>
+          <span>
+            {m.subcategory} · {formatDate(m.date)}
+            {m.recurrence ? (
+              <span className="recurrence-pill">{recurrenceLabel[m.recurrence]}</span>
+            ) : null}
+          </span>
+        </div>
+        <strong className={`movement-amount ${m.type === "ingreso" ? "positive" : ""}`}>
+          {m.type === "ingreso" ? "+" : m.type === "gasto" ? "−" : ""}
+          {money(m.amount)}
+        </strong>
+        <div className="row-actions">
+          <button
+            className={action === "editar" ? "row-action selected" : "row-action"}
+            aria-label={`Editar ${m.name}`}
+            title="Editar"
+            onClick={() => toggle("editar")}
+          >
+            <Pencil size={16} />
+          </button>
+          <button
+            className={action === "programar" ? "row-action selected" : "row-action"}
+            aria-label={`Programar ${m.name}`}
+            title="Programar frecuencia"
+            onClick={() => toggle("programar")}
+          >
+            <CalendarClock size={16} />
+          </button>
+          <button
+            className={action === "borrar" ? "row-action danger selected" : "row-action danger"}
+            aria-label={`Borrar ${m.name}`}
+            title="Borrar"
+            onClick={() => toggle("borrar")}
+          >
+            <Trash2 size={16} />
+          </button>
+        </div>
+      </div>
+      {action === "editar" && (
+        <form
+          className="row-form"
+          onSubmit={(e) => submit(e, { name: name.trim(), amount: Number(amount), date })}
+        >
+          <label className="form-label">
+            Descripción
+            <input value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <label className="form-label">
+            Importe
+            <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          </label>
+          <label className="form-label">
+            Fecha
+            <input type="date" max={TODAY} value={date} onChange={(e) => setDate(e.target.value)} />
+          </label>
+          <div className="row-form-actions">
+            <button type="submit" className="button primary" disabled={!canSave}>
+              Guardar cambios
+            </button>
+            <button type="button" className="button outline" onClick={() => onAction(null)}>
+              Cancelar
+            </button>
+          </div>
+        </form>
+      )}
+      {action === "programar" && (
+        <form className="row-form" onSubmit={(e) => submit(e, { recurrence })}>
+          <label className="form-label">
+            ¿Cada cuánto se repite?
+            <select
+              value={recurrence}
+              onChange={(e) => setRecurrence(e.target.value as Recurrence)}
+            >
+              {recurrences.map((r) => (
+                <option key={r} value={r}>
+                  {r === "" ? "No se repite" : recurrenceLabel[r]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="row-form-note">
+            Se repetiría por {money(m.amount)} en «{m.subcategory}». En esta propuesta solo queda
+            marcado.
+          </p>
+          <div className="row-form-actions">
+            <button type="submit" className="button primary">
+              Guardar frecuencia
+            </button>
+            <button type="button" className="button outline" onClick={() => onAction(null)}>
+              Cancelar
+            </button>
+          </div>
+        </form>
+      )}
+      {action === "borrar" && (
+        <div className="row-form" role="alert">
+          <p className="row-form-note">
+            ¿Borrar «{m.name}» de {money(m.amount)}? No se puede deshacer.
+          </p>
+          <div className="row-form-actions">
+            <button className="button danger" onClick={onRemove}>
+              Sí, borrar
+            </button>
+            <button className="button outline" onClick={() => onAction(null)}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
 function Movements() {
-  const { movements } = useDemo();
+  const { movements, update, remove } = useDemo();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const period = resolvePeriod(search);
@@ -41,6 +208,12 @@ function Movements() {
       ),
     [movements, search.tipo, search.q, period.from, period.to],
   );
+  const groups = useMemo(() => groupByCategory(rows), [rows]);
+  const [open, setOpen] = useState<string[]>([]);
+  const [active, setActive] = useState<{ id: number; action: Action } | null>(null);
+  // Al buscar se abren todos los grupos para que el resultado quede a la vista.
+  const searching = (search.q ?? "").trim() !== "";
+  const allOpen = groups.length > 0 && groups.every((g) => open.includes(g.key));
   // El archivo se prepara antes del clic para que la descarga también funcione en móvil.
   const [file, setFile] = useState<Blob | null>(null);
   useEffect(() => {
@@ -104,35 +277,74 @@ function Movements() {
             </button>
           </div>
         </div>
-        <div className="table-labels">
-          <span>MOVIMIENTO</span>
-          <span>IMPORTE</span>
-        </div>
-        {rows.map((m) => (
-          <div className="movement-row" key={m.id}>
-            <span
-              className={`movement-icon ${m.type === "ingreso" ? "green" : m.type === "ahorro" ? "gold" : ""}`}
+        {groups.length > 0 && !searching && (
+          <div className="group-tools">
+            <span>Toca una categoría para ver sus movimientos.</span>
+            <button
+              className="text-link"
+              onClick={() => setOpen(allOpen ? [] : groups.map((g) => g.key))}
             >
-              {m.type === "ingreso" ? (
-                <ArrowDownLeft size={20} />
-              ) : m.type === "ahorro" ? (
-                <PiggyBank size={20} />
-              ) : (
-                <ArrowUpRight size={20} />
-              )}
-            </span>
-            <div className="movement-name">
-              <strong>{m.name}</strong>
-              <span>
-                {m.category} · {m.subcategory} · {formatDay(m.date)}
-              </span>
-            </div>
-            <strong className={`movement-amount ${m.type === "ingreso" ? "positive" : ""}`}>
-              {m.type === "ingreso" ? "+" : m.type === "gasto" ? "−" : ""}
-              {money(m.amount)}
-            </strong>
+              {allOpen ? "Contraer todo" : "Expandir todo"}
+            </button>
           </div>
-        ))}
+        )}
+        <div className="movement-groups">
+          {groups.map((g) => {
+            const expanded = searching || open.includes(g.key);
+            return (
+              <section className={`movement-group ${expanded ? "open" : ""}`} key={g.key}>
+                <button
+                  className="group-head"
+                  aria-expanded={expanded}
+                  disabled={searching}
+                  onClick={() =>
+                    setOpen((prev) =>
+                      prev.includes(g.key) ? prev.filter((k) => k !== g.key) : [...prev, g.key],
+                    )
+                  }
+                >
+                  <span
+                    className={`movement-icon ${g.kind === "ingreso" ? "green" : g.kind === "ahorro" ? "gold" : ""}`}
+                  >
+                    {g.kind === "ingreso" ? (
+                      <ArrowDownLeft size={20} />
+                    ) : g.kind === "ahorro" ? (
+                      <PiggyBank size={20} />
+                    ) : (
+                      <ArrowUpRight size={20} />
+                    )}
+                  </span>
+                  <span className="movement-name">
+                    <strong>{g.category}</strong>
+                    <span>
+                      {kindSingular[g.kind]} · {g.rows.length}{" "}
+                      {g.rows.length === 1 ? "movimiento" : "movimientos"}
+                    </span>
+                  </span>
+                  <strong className="movement-amount">{money(g.total)}</strong>
+                  <ChevronDown size={18} className="group-chevron" />
+                </button>
+                {expanded && (
+                  <ul className="group-items">
+                    {g.rows.map((m) => (
+                      <MovementItem
+                        key={m.id}
+                        m={m}
+                        action={active?.id === m.id ? active.action : null}
+                        onAction={(action) => setActive(action ? { id: m.id, action } : null)}
+                        onSave={(changes) => update(m.id, changes)}
+                        onRemove={() => {
+                          remove(m.id);
+                          setActive(null);
+                        }}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+        </div>
         {rows.length === 0 && (
           <div className="empty-state">
             <Wallet size={30} />

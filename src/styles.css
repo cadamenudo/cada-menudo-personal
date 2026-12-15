@@ -2106,3 +2106,159 @@ h3 {
     font-weight: 500;
   }
 }
+
+/* Movimientos agrupados por categoría */
+.group-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.group-tools button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.movement-groups {
+  display: grid;
+  gap: 10px;
+}
+.movement-group {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+.movement-group.open {
+  border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
+}
+.group-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 14px;
+}
+.group-head:disabled {
+  cursor: default;
+}
+.group-head .movement-name > span {
+  display: block;
+}
+.group-chevron {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  transition: transform 0.15s;
+}
+.movement-group.open .group-chevron {
+  transform: rotate(180deg);
+}
+.group-items {
+  border-top: 1px solid var(--border);
+  padding: 0 16px;
+}
+.group-item {
+  border-bottom: 1px solid var(--border);
+}
+.group-item:last-child {
+  border-bottom: 0;
+}
+.group-item-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+}
+.group-item .recurrence-pill {
+  margin-left: 8px;
+}
+.row-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.row-action {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--primary);
+  cursor: pointer;
+}
+.row-action:hover,
+.row-action.selected {
+  background: var(--accent);
+  border-color: var(--primary);
+}
+.row-action.danger {
+  color: var(--destructive);
+}
+.row-action.danger:hover,
+.row-action.danger.selected {
+  background: color-mix(in oklab, var(--destructive) 10%, var(--card));
+  border-color: var(--destructive);
+}
+.row-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--muted);
+}
+.row-form .form-label {
+  margin: 0;
+}
+.row-form-note,
+.row-form-actions {
+  grid-column: 1 / -1;
+}
+.row-form-note {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.row-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.button.danger {
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+  border-color: var(--destructive);
+}
+@media (max-width: 760px) {
+  .group-head {
+    padding: 12px;
+  }
+  .group-items {
+    padding: 0 12px;
+  }
+  .group-item-row {
+    flex-wrap: wrap;
+  }
+  .group-item-row .movement-name {
+    flex-basis: 55%;
+  }
+  .row-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .row-form {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,5 +1,12 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { initialCategories, mapSubs, type Category, type Kind, type SubInput } from "./categories";
+import {
+  initialCategories,
+  mapSubs,
+  type Category,
+  type Kind,
+  type Recurrence,
+  type SubInput,
+} from "./categories";
 import { MONTHS, TODAY } from "./periods";
 export type Movement = {
   id: number;
@@ -10,7 +17,10 @@ export type Movement = {
   type: Kind;
   /** Fecha en formato AAAA-MM-DD. */
   date: string;
+  /** Frecuencia con la que la persona programó que se repita. */
+  recurrence?: Recurrence;
 };
+export type MovementEdit = Partial<Pick<Movement, "name" | "amount" | "date" | "recurrence">>;
 // Datos de ejemplo de todo 2026, hasta el día de «hoy» de la propuesta.
 const round = (n: number) => Math.round(n * 100) / 100;
 const yearOfExamples = (): Movement[] => {
@@ -68,6 +78,8 @@ export function validAmount(value: string) {
 type Demo = {
   movements: Movement[];
   add: (m: Omit<Movement, "id" | "date">) => void;
+  update: (id: number, changes: MovementEdit) => void;
+  remove: (id: number) => void;
   categories: Category[];
   toggleCategory: (id: string) => void;
   toggleSub: (catId: string, subId: string) => void;
@@ -79,6 +91,8 @@ type Demo = {
 const DemoContext = createContext<Demo>({
   movements: initialMovements,
   add: () => {},
+  update: () => {},
+  remove: () => {},
   categories: initialCategories,
   toggleCategory: () => {},
   toggleSub: () => {},
@@ -95,6 +109,9 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       value={{
         movements,
         add: (m) => setMovements((prev) => [{ ...m, id: Date.now(), date: TODAY }, ...prev]),
+        update: (id, changes) =>
+          setMovements((prev) => prev.map((m) => (m.id === id ? { ...m, ...changes } : m))),
+        remove: (id) => setMovements((prev) => prev.filter((m) => m.id !== id)),
         categories,
         toggleCategory: (id) =>
           setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, active: !c.active } : c))),

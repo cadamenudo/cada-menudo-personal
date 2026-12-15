@@ -281,7 +281,11 @@ function Register() {
                 <span className="receipt-title">Categoría</span>
                 {choice && group ? (
                   <>
-                    <div className="chip-list" role="group" aria-label="Categorías">
+                    <div
+                      className={showAll ? "chip-list cat-chips all" : "chip-list cat-chips"}
+                      role="group"
+                      aria-label="Categorías"
+                    >
                       {catChips.map((c) => (
                         <button
                           key={c.id}
@@ -371,9 +375,11 @@ function Register() {
                   </div>
                 </div>
               )}
-              <button type="submit" className="button primary full" disabled={!choice}>
-                Añadir movimiento de ejemplo
-              </button>
+              <div className="save-bar">
+                <button type="submit" className="button primary full" disabled={!choice}>
+                  Añadir movimiento de ejemplo
+                </button>
+              </div>
               <p className="form-note">
                 <Info size={17} /> Se añadirá como un movimiento de hoy, solo en esta propuesta.
               </p>

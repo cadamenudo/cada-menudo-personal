@@ -2478,3 +2478,55 @@ h3 {
     margin: 0 auto;
   }
 }
+
+/* Registro en móvil: todo cabe en una pantalla y guardar queda siempre a mano */
+@media (max-width: 760px) {
+  .register-col {
+    display: contents;
+  }
+  .quick-fill {
+    margin-bottom: 12px;
+  }
+  .amount-input.big {
+    padding: 10px 16px;
+  }
+  .amount-input.big input {
+    font-size: 34px;
+  }
+  .register-panel .type-options {
+    margin: 14px 0 18px;
+  }
+  .category-field {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 16px;
+  }
+  .cat-chips:not(.all) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -19px;
+    padding: 0 19px 2px;
+    scrollbar-width: none;
+  }
+  .cat-chips:not(.all) button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .save-bar {
+    position: sticky;
+    bottom: calc(58px + max(12px, env(safe-area-inset-bottom)));
+    z-index: 5;
+    margin: 0 -19px 14px;
+    padding: 10px 19px 26px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+  }
+}
+/* El importe se escribe; sin flechas de subir y bajar */
+.amount-input.big input {
+  appearance: textfield;
+}
+.amount-input.big input::-webkit-inner-spin-button,
+.amount-input.big input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}

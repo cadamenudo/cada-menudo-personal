@@ -10,7 +10,6 @@ import {
   OWN_ACCESS_AGE,
   relationLabel,
   roleLabel,
-  SHARED,
   validContact,
   type Relation,
   type Sharing,
@@ -60,7 +59,6 @@ function Family() {
     people,
     family,
     me,
-    canShare,
     sharing,
     setSharing,
     setAccess,
@@ -81,10 +79,7 @@ function Family() {
   const manages = owner || (viewer?.relation === "pareja" && sharing === "todo");
   // Aquí no van importes: tocar a alguien lleva a sus movimientos, donde está el detalle.
   // El titular siempre ve a toda la familia en la lista, aunque no vea su dinero.
-  const parts = [
-    ...(owner ? family : people).map((p) => ({ id: p.id, name: p.name })),
-    ...(canShare ? [{ id: SHARED, name: "Compartido" }] : []),
-  ];
+  const parts = (owner ? family : people).map((p) => ({ id: p.id, name: p.name }));
   const taken = family.some((p) => p.name.toLowerCase() === name.trim().toLowerCase());
   const years = Number(age);
   const ageOk = relation !== "hijo" || (age !== "" && Number.isInteger(years) && years >= 0);
@@ -105,7 +100,11 @@ function Family() {
         <div className="panel-heading">
           <div>
             <h2>Personas</h2>
-            <p>Toca a alguien para ver sus movimientos con todo el detalle.</p>
+            <p>
+              {family.length === 1
+                ? "Añade a tu pareja o a tus hijos en el bloque de abajo."
+                : "Toca a alguien para ver sus movimientos con todo el detalle."}
+            </p>
           </div>
         </div>
         <ul className="family-list">
@@ -308,17 +307,12 @@ function Family() {
           </p>
         )}
       </section>
-      {owner && partnerIn && (
-        <section className="panel family-add">
-          <SharingChoice value={sharing} onChange={setSharing} />
-        </section>
-      )}
       {manages && (
         <section className="panel family-add">
           <div className="panel-heading">
             <div>
               <h2>Añadir persona</h2>
-              <p>Solo familia directa: tu pareja y tus hijos. Empiezan como perfiles sin acceso.</p>
+              <p>Añade a tu pareja o a tus hijos. Después podrás darles acceso.</p>
             </div>
           </div>
           <form
@@ -379,6 +373,11 @@ function Family() {
             <Info size={17} /> Tu pareja puede tener acceso propio, y tus hijos desde los{" "}
             {OWN_ACCESS_AGE} años.
           </p>
+        </section>
+      )}
+      {owner && partnerIn && (
+        <section className="panel family-add">
+          <SharingChoice value={sharing} onChange={setSharing} />
         </section>
       )}
     </>

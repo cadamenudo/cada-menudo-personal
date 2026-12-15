@@ -67,7 +67,7 @@ const yearOfExamples = (): Movement[] => {
     row(5, "ahorro", "Fondo de tranquilidad", "Emergencia", "Fondo corto plazo", m < 7 ? 200 : 350, ME);
     row(8, "gasto", "Factura de electricidad", "Casa", "Servicios básicos", 62 * vary);
     if (m % 3 === 0)
-      row(8, "ingreso", "Comisión del trimestre", "Pago por trabajo", "Comisión", 400, "pareja");
+      row(8, "ingreso", "Comisión del trimestre", "Pago por trabajo", "Comisión", 400, ME);
     row(10, "ahorro", "Aporte para vacaciones", "Meta específica", "Vacaciones", 100);
     row(12, "gasto", "Gasolina", "Transportación", "Gasolina", 38 * vary, ME);
     row(12, "gasto", "Internet de casa", "Telecomunicaciones", "Internet", 45);
@@ -76,8 +76,8 @@ const yearOfExamples = (): Movement[] => {
     row(15, "gasto", "Compra del supermercado", "Alimentación", "Supermercado", 86.4 * vary);
     row(20, "gasto", "Streaming", "Entretenimiento", "Streaming", 15);
     row(22, "gasto", "Seguro del auto", "Seguros", "Auto", 110, ME);
-    row(9, "gasto", "Plan de teléfono", "Telecomunicaciones", "Teléfono", 40, "pareja");
-    row(6, "gasto", "Salida al cine", "Entretenimiento", "Cine", 24 * vary, "hijo");
+    row(9, "gasto", "Plan de teléfono", "Telecomunicaciones", "Teléfono", 40, ME);
+    row(6, "gasto", "Salida al cine", "Entretenimiento", "Cine", 24 * vary, ME);
   }
   return rows
     .filter((r) => r.date <= TODAY)

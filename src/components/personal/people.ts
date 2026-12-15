@@ -31,8 +31,6 @@ export const relationLabel: Record<Relation, string> = {
 };
 export const initialPeople: Person[] = [
   { id: ME, name: "Yo", relation: "titular", access: "activo" },
-  { id: "pareja", name: "Pareja", relation: "pareja", access: "perfil" },
-  { id: "hijo", name: "Hijo", relation: "hijo", access: "perfil", age: 16 },
 ];
 
 /** Puede tener acceso propio la pareja, y un hijo desde los 15 años. */

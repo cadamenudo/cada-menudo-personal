@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { available, validAmount } from "../components/personal/demo";
+import { available, initialMovements, validAmount } from "../components/personal/demo";
+import { initialPeople, SHARED } from "../components/personal/people";
 describe("registro de ejemplo", () => {
+  it("asigna los ejemplos al dueño o a compartido, nunca a familiares que aún no existen", () => {
+    const people = new Set(initialPeople.map((p) => p.id));
+    expect(initialMovements.every((m) => m.person === SHARED || people.has(m.person))).toBe(true);
+  });
   it("permite importes positivos", () => {
     expect(validAmount("12.50")).toBe(true);
   });

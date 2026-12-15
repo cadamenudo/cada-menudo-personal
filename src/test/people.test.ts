@@ -21,14 +21,24 @@ const rows = [
   { type: "gasto", person: "hijo", amount: 40 },
   { type: "ingreso", person: "yo", amount: 2800 },
 ];
+const family: Person[] = [
+  ...initialPeople,
+  { id: "pareja", name: "Pareja", relation: "pareja", access: "perfil" },
+  { id: "hijo", name: "Hijo", relation: "hijo", access: "perfil", age: 16 },
+];
 describe("personas", () => {
+  it("empieza solo con el dueño, sin familiares precargados", () => {
+    expect(initialPeople).toEqual([
+      { id: ME, name: "Yo", relation: "titular", access: "activo" },
+    ]);
+  });
   it("sin filtro muestra todo y con filtro solo lo de esa persona", () => {
     expect(forPerson(rows, null)).toHaveLength(5);
     expect(forPerson(rows, "pareja").map((r) => r.amount)).toEqual([80]);
     expect(forPerson(rows, SHARED).map((r) => r.amount)).toEqual([150]);
   });
   it("cuenta cada gasto una sola vez: las partes suman el total familiar", () => {
-    const parts = spendByPerson(rows, initialPeople);
+    const parts = spendByPerson(rows, family);
     expect(parts.map((p) => [p.id, p.total])).toEqual([
       ["yo", 50],
       ["pareja", 80],
@@ -45,18 +55,18 @@ describe("personas", () => {
     expect(personFromText("Gasté 25 dólares en gasolina", initialPeople)).toBe(ME);
   });
   it("reconoce a la persona o lo compartido en la frase", () => {
-    expect(personFromText("Gasté 120 en unos zapatos para mi hijo", initialPeople)).toBe("hijo");
-    expect(personFromText("Cena con mi esposa, 80 dólares", initialPeople)).toBe("pareja");
+    expect(personFromText("Gasté 120 en unos zapatos para mi hijo", family)).toBe("hijo");
+    expect(personFromText("Cena con mi esposa, 80 dólares", family)).toBe("pareja");
     expect(personFromText("150 de supermercado para la familia", initialPeople)).toBe(SHARED);
   });
   it("un filtro desconocido equivale a ver a todos", () => {
     expect(personFilter("todos", initialPeople)).toBeNull();
     expect(personFilter(undefined, initialPeople)).toBeNull();
-    expect(personFilter("hijo", initialPeople)).toBe("hijo");
+    expect(personFilter("hijo", family)).toBe("hijo");
   });
 });
 
-const withAccess: Person[] = initialPeople.map((p) => ({ ...p, access: "activo" }));
+const withAccess: Person[] = family.map((p) => ({ ...p, access: "activo" }));
 const ids = (list: { person: string }[]) => list.map((r) => r.person);
 describe("accesos de la familia", () => {
   it("da acceso propio a la pareja y a un hijo desde los 15 años", () => {
@@ -88,7 +98,7 @@ describe("accesos de la familia", () => {
     ]);
   });
   it("el titular sigue viendo lo de la pareja mientras sea un perfil sin acceso", () => {
-    expect(visibleTo(rows, ME, initialPeople, "separado")).toHaveLength(5);
+    expect(visibleTo(rows, ME, family, "separado")).toHaveLength(5);
   });
   it("un hijo ve solo lo suyo, compartan o no los padres", () => {
     expect(ids(visibleTo(rows, "hijo", withAccess, "todo"))).toEqual(["hijo"]);

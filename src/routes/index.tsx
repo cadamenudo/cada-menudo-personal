@@ -61,6 +61,12 @@ function MovementRows({ movements }: { movements: Movement[] }) {
     </div>
   );
 }
+const wholeMoney = (n: number) =>
+  new Intl.NumberFormat("es-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(n);
 function Home() {
   const { movements } = useDemo();
   const period = resolvePeriod(Route.useSearch());
@@ -70,6 +76,8 @@ function Home() {
   const several = period.months > 1;
   const average = (n: number) => `Unos ${money(n / period.months)} al mes`;
   const months = byMonth(rows, period);
+  // Con pocos meses sobra sitio: barras anchas con su cifra encima.
+  const roomy = months.length <= 4;
   const top = Math.max(1, ...months.flatMap((m) => [m.ingreso, m.gasto, m.ahorro]));
   const before = period.previous
     ? totals(movements.filter((m) => period.previous && inRange(m.date, period.previous))).gasto
@@ -165,7 +173,7 @@ function Home() {
             </div>
           </div>
           <ul
-            className="month-chart"
+            className={roomy ? "month-chart roomy" : "month-chart"}
             style={{ gridTemplateColumns: `repeat(${months.length}, 1fr)` }}
           >
             {months.map((m) => (
@@ -175,9 +183,15 @@ function Home() {
                 title={`Ingresos ${money(m.ingreso)} · Gastos ${money(m.gasto)} · Ahorro ${money(m.ahorro)}`}
               >
                 <div className="bars" aria-hidden="true">
-                  <span className="ingreso" style={{ height: `${(m.ingreso / top) * 100}%` }} />
-                  <span className="gasto" style={{ height: `${(m.gasto / top) * 100}%` }} />
-                  <span className="ahorro" style={{ height: `${(m.ahorro / top) * 100}%` }} />
+                  {(["ingreso", "gasto", "ahorro"] as const).map((kind) => (
+                    <span
+                      key={kind}
+                      className={kind}
+                      style={{ height: `${(m[kind] / top) * 100}%` }}
+                    >
+                      {roomy && <b>{wholeMoney(m[kind])}</b>}
+                    </span>
+                  ))}
                 </div>
                 <small>{m.label}</small>
               </li>

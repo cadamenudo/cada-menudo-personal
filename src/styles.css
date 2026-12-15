@@ -2041,6 +2041,37 @@ h3 {
   font-size: 10px;
   color: var(--muted-foreground);
 }
+.month-chart.roomy {
+  gap: 28px;
+}
+.month-chart.roomy .bars {
+  height: 190px;
+  padding-top: 22px;
+  gap: 10px;
+}
+.month-chart.roomy .bars span {
+  position: relative;
+  max-width: 72px;
+  border-radius: 8px 8px 0 0;
+}
+.month-chart.roomy .bars b {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  padding-bottom: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--foreground);
+}
+.month-chart.roomy small {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: var(--foreground);
+}
 @media (max-width: 760px) {
   .period-row {
     flex-direction: column;
@@ -2058,5 +2089,16 @@ h3 {
   .month-chart .bars {
     height: 120px;
     gap: 1px;
+  }
+  .month-chart.roomy {
+    gap: 8px;
+  }
+  .month-chart.roomy .bars {
+    height: 160px;
+    gap: 4px;
+  }
+  .month-chart.roomy .bars b {
+    font-size: 9px;
+    font-weight: 500;
   }
 }

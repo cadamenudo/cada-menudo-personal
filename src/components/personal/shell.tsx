@@ -1,6 +1,8 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import personalLogo from "../../assets/personal-logo.png.asset.json";
+import { useDemo } from "./demo";
+import { EVERYONE, personFilter, SHARED } from "./people";
 import {
   House,
   ArrowLeftRight,
@@ -42,6 +44,11 @@ export function PersonalShell({ children }: { children: ReactNode }) {
   ];
   const [panel, setPanel] = useState<"" | "notice" | "account" | "exit" | "space">("");
   const toggle = (name: "notice" | "account" | "exit") => setPanel(panel === name ? "" : name);
+  // El selector del menú elige de quién se ve el dinero, como «Negocio activo» en Business.
+  const { people } = useDemo();
+  const search = useSearch({ strict: false });
+  const navigate = useNavigate();
+  const who = personFilter(search.persona, people) ?? EVERYONE;
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   return (
@@ -59,13 +66,22 @@ export function PersonalShell({ children }: { children: ReactNode }) {
         <label className="space-picker">
           Espacio activo
           <span className="space-select">
-            {/* Con la misma membresía se pasa de Personal a Business; aquí solo se avisa. */}
             <select
-              value="personal"
-              onChange={(e) => setPanel(e.target.value === "business" ? "space" : "")}
+              value={who}
+              onChange={(e) =>
+                void navigate({
+                  to: ".",
+                  search: (prev) => ({ ...prev, persona: e.target.value }),
+                })
+              }
             >
-              <option value="personal">Mi espacio personal</option>
-              <option value="business">Cada Menudo Business</option>
+              <option value={EVERYONE}>Toda la familia</option>
+              {people.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+              <option value={SHARED}>Compartido</option>
             </select>
             <ChevronDown size={17} />
           </span>
@@ -151,6 +167,10 @@ export function PersonalShell({ children }: { children: ReactNode }) {
             <Link role="menuitem" to="/categorias" onClick={() => setPanel("")}>
               Mis categorías
             </Link>
+            {/* Con la misma membresía se pasa de Personal a Business; aquí solo se avisa. */}
+            <button role="menuitem" onClick={() => setPanel("space")}>
+              Ir a Cada Menudo Business
+            </button>
           </div>
         )}
         {(panel === "notice" || panel === "exit" || panel === "space") && (

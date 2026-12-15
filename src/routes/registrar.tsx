@@ -18,7 +18,13 @@ import { budgetRows } from "@/components/personal/budgets";
 import { availableCategories, type Kind } from "@/components/personal/categories";
 import { parseDictation, receiptProblem } from "@/components/personal/dictation";
 import { frequentSubs } from "@/components/personal/movements";
-import { ME, personFromText, personName, SHARED } from "@/components/personal/people";
+import {
+  ME,
+  personFilter,
+  personFromText,
+  personName,
+  SHARED,
+} from "@/components/personal/people";
 type Listener = {
   lang: string;
   onresult: ((e: unknown) => void) | null;
@@ -39,9 +45,10 @@ export const Route = createFileRoute("/registrar")({
 });
 function Register() {
   const { add, categories, movements, budgets, people } = useDemo();
-  const [person, setPerson] = useState(ME);
-  // Si la persona elegida se quitó de la familia, vuelve al titular.
-  const owner = person === SHARED || people.some((p) => p.id === person) ? person : ME;
+  // Por defecto, la persona que se está viendo en el menú; si no hay ninguna, el titular.
+  const viewing = personFilter(Route.useSearch().persona, people);
+  const [person, setPerson] = useState<string | null>(null);
+  const owner = personFilter(person ?? undefined, people) ?? viewing ?? ME;
   const [type, setType] = useState<Kind>("gasto");
   const [amount, setAmount] = useState("");
   const [name, setName] = useState("");
@@ -118,7 +125,7 @@ function Register() {
   };
   const restart = () => {
     setDone(false);
-    setPerson(ME);
+    setPerson(null);
     setAmount("");
     setName("");
     setPhrase("");

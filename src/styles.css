@@ -1881,6 +1881,18 @@ h3 {
   font-size: 13px;
   font-weight: 600;
 }
+.account-menu button {
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.account-menu button:hover,
 .account-menu a:hover {
   background: var(--soft-violet);
   color: var(--primary);
@@ -2954,6 +2966,12 @@ button.budget-head {
   gap: 10px;
   margin-bottom: 17px;
   min-width: 0;
+}
+/* En computadora la persona se elige en el selector del menú lateral. */
+@media (min-width: 761px) {
+  .person-filter {
+    display: none;
+  }
 }
 .person-filter > span {
   flex-shrink: 0;

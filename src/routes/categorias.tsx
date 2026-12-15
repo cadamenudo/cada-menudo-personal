@@ -1,5 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronDown, ChevronLeft, Pencil, Plus, Repeat, Trash2 } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { ChevronDown, Pencil, Plus, Repeat, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { PageHeading } from "@/components/personal/shell";
 import { money, pageHead, useDemo, validAmount } from "@/components/personal/demo";
@@ -162,9 +162,6 @@ function Categories() {
   const recurring = scheduled(list);
   return (
     <>
-      <Link to="/mas" className="text-link back-link">
-        <ChevronLeft size={16} /> Volver a Más
-      </Link>
       <PageHeading
         eyebrow="A TU MANERA"
         title="Tus categorías, a tu medida."

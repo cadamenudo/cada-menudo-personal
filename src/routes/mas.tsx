@@ -12,6 +12,7 @@ import {
   ChevronRight,
   X,
   Info,
+  ArrowLeft,
 } from "lucide-react";
 import { PageHeading } from "@/components/personal/shell";
 import { pageHead } from "@/components/personal/demo";
@@ -136,6 +137,9 @@ function More() {
           <span className="detail-note">
             <Info size={15} /> Vista de ejemplo
           </span>
+          <button className="button outline" onClick={() => setSelected("")}>
+            <ArrowLeft size={16} /> Volver a Más
+          </button>
         </section>
       )}
     </>

@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, ChartPie, Info, Sparkles } from "lucide-react";
+import { ChartPie, Info, Sparkles } from "lucide-react";
 import { PageHeading } from "@/components/personal/shell";
 import { money, pageHead, useDemo, validAmount } from "@/components/personal/demo";
 import { availableCategories } from "@/components/personal/categories";
@@ -106,9 +106,6 @@ function Budget() {
         title="Tu presupuesto, sin complicarte."
         description="Un límite al mes en las categorías que quieras cuidar. Nada más."
       />
-      <Link to="/mas" className="text-link back-link">
-        <ArrowLeft size={16} /> Volver a Más
-      </Link>
       <section className={`budget-summary ${total.left < 0 ? "pasado" : ""}`} role="status">
         <ChartPie size={26} />
         {list.length > 0 ? (
@@ -132,6 +129,7 @@ function Budget() {
           </div>
         )}
       </section>
+      <div className="budget-columns">
       {list.length > 0 && (
         <section className="panel budget-panel">
           <h2>Con límite este mes</h2>
@@ -196,6 +194,7 @@ function Budget() {
           </ul>
         </section>
       )}
+      </div>
       <p className="form-note">
         <Info size={17} /> El límite se repite cada mes. Es una propuesta: no se guarda al recargar.
       </p>

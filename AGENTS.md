@@ -34,7 +34,7 @@ use the editor.
 - Keep donut title, amount and share in a separate side readout, never inside the ring, so long names cannot distort the chart.
 - Category drill-down/back preserves scroll; never scrollIntoView the list.
 - Goals and contributions live in the demo context with pure rules in `goals.ts`; Metas and Inicio derive the same progress and respect family visibility. Contributions update only the goal, avoiding duplicate savings movements.
-- Shared navigation and demo state wrap the root Outlet; each content section has its own route, so navigation and back/forward remain consistent.
+- Root Outlet shares navigation/state; each section has a route. The shell owns the single back-to-Más link for its six child screens.
 - Prototype data lives only in React context and is explicitly labelled as temporary; no live account, website, or repository is changed.
 - Personal uses its own violet identity with Business-inspired DM Sans, clear cards, and a single home for each navigation concern.
 - Shared desktop and mobile branding uses the uploaded logo asset with intrinsic dimensions; the favicon is a padded local PNG from the same source to preserve proportions.

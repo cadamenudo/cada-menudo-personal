@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, ChevronRight, Info, KeyRound, Pencil, Trash2, UserPlus } from "lucide-react";
+import { ChevronRight, Info, KeyRound, Pencil, Trash2, UserPlus } from "lucide-react";
 import { PageHeading } from "@/components/personal/shell";
 import { pageHead, useDemo } from "@/components/personal/demo";
 import { TODAY } from "@/components/personal/periods";
@@ -94,11 +94,6 @@ function Family() {
         eyebrow="UNA SOLA CUENTA, VARIAS PERSONAS"
         title="Tu familia, en el mismo lugar."
         description="Cada movimiento se asigna a una persona o queda como compartido."
-        action={
-          <Link to="/mas" className="text-link">
-            <ArrowLeft size={16} /> Volver a Más
-          </Link>
-        }
       />
       <section className="panel">
         <div className="panel-heading">

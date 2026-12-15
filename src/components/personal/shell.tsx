@@ -5,6 +5,7 @@ import { useDemo } from "./demo";
 import { EVERYONE, ME, personFilter, SHARED } from "./people";
 import {
   House,
+  ArrowLeft,
   ArrowLeftRight,
   Plus,
   Flag,
@@ -216,6 +217,11 @@ export function PersonalShell({ children }: { children: ReactNode }) {
           </div>
         )}
         <main className="page-content" data-testid={ready ? "app-ready" : "app-loading"}>
+          {path === "/mas" && location !== "/mas" && (
+            <Link to="/mas" className="button outline back-link">
+              <ArrowLeft size={16} /> Volver a Más
+            </Link>
+          )}
           {children}
           <footer className="page-footer">
             <span>

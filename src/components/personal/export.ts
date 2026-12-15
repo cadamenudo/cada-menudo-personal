@@ -1,5 +1,6 @@
 import { kindSingular } from "./categories";
 import type { Movement } from "./demo";
+import { formatDate } from "./periods";
 
 /** Crea el archivo de Excel con los movimientos indicados. Solo en el navegador. */
 export async function movementsWorkbook(rows: Movement[]) {
@@ -8,7 +9,7 @@ export async function movementsWorkbook(rows: Movement[]) {
     (value) => ({ value, fontWeight: "bold" as const }),
   );
   const data = rows.map((m) => [
-    { value: m.date },
+    { value: formatDate(m.date) },
     { value: kindSingular[m.type] },
     { value: m.category },
     { value: m.subcategory },

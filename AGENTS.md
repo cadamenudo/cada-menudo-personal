@@ -37,3 +37,5 @@ use the editor.
 - Category seed data and its pure rules live in `src/components/personal/categories.ts`; screens read them through the demo context, so the register form and the category manager never disagree.
 - The Excel file is built in the browser with `write-excel-file`, loaded on demand and prepared before the click, so the download keeps its user gesture on phones.
 - The shell mirrors the Business layout: active-space pill and the primary register button live in the sidebar, the account pill and exit button in the top bar; pages do not repeat the register button.
+- The chosen period lives in URL search params validated on the root route and kept across pages with `retainSearchParams`; `periods.ts` resolves them, so every screen and the export filter by the same range. Always set period params explicitly (retained params cannot be cleared by omission).
+- Example movements carry ISO dates and totals are always derived from them; the prototype's "today" is the fixed `TODAY` constant.

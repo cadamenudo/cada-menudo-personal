@@ -5,12 +5,14 @@ import {
   createRootRouteWithContext,
   useRouter,
   HeadContent,
+  retainSearchParams,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import { DemoProvider } from "../components/personal/demo";
+import type { PeriodSearch } from "../components/personal/periods";
 import { PersonalShell } from "../components/personal/shell";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -75,7 +77,18 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+const periodKeys = ["periodo", "mes", "desde", "hasta"] as const;
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // El periodo elegido viaja en la dirección y se conserva al cambiar de pantalla.
+  validateSearch: (s: Record<string, unknown>): PeriodSearch => {
+    const period: PeriodSearch = {};
+    for (const key of periodKeys) {
+      const value = s[key];
+      if (typeof value === "string") period[key] = value;
+    }
+    return period;
+  },
+  search: { middlewares: [retainSearchParams([...periodKeys])] },
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or

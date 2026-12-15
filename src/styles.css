@@ -1898,3 +1898,165 @@ h3 {
     right: 15px;
   }
 }
+
+/* Selector de periodo y gráfica mes a mes */
+.period-row {
+  gap: 12px;
+}
+.period-picker {
+  position: relative;
+}
+.period-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.period-button svg {
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+}
+.month-picker .icon-button:disabled {
+  opacity: 0.3;
+}
+.period-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  min-width: 230px;
+  display: grid;
+  gap: 2px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 12px 30px color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+.period-menu > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--foreground);
+}
+.period-menu > button:hover,
+.period-menu > button[aria-checked="true"] {
+  background: var(--soft-violet);
+  color: var(--primary);
+  font-weight: 600;
+}
+.period-dates {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px 6px;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+}
+.period-dates label {
+  display: grid;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.period-dates input {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 13px;
+  color: var(--foreground);
+  background: var(--card);
+}
+.month-chart-panel {
+  margin-top: 18px;
+  margin-bottom: 18px;
+}
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.chart-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 6px;
+  background: var(--chart-color);
+}
+.month-chart .ingreso,
+.chart-legend .ingreso {
+  --chart-color: var(--success);
+}
+.month-chart .gasto,
+.chart-legend .gasto {
+  --chart-color: var(--primary);
+}
+.month-chart .ahorro,
+.chart-legend .ahorro {
+  --chart-color: var(--gold);
+}
+.month-chart {
+  display: grid;
+  gap: 8px;
+  align-items: end;
+}
+.month-chart li {
+  min-width: 0;
+  text-align: center;
+}
+.month-chart .bars {
+  height: 150px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  border-bottom: 1px solid var(--border);
+}
+.month-chart .bars span {
+  flex: 1;
+  max-width: 18px;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--chart-color);
+}
+.month-chart small {
+  display: block;
+  margin-top: 7px;
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+@media (max-width: 760px) {
+  .period-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .month-picker {
+    justify-content: space-between;
+  }
+  .period-menu {
+    left: 0;
+  }
+  .month-chart {
+    gap: 3px;
+  }
+  .month-chart .bars {
+    height: 120px;
+    gap: 1px;
+  }
+}

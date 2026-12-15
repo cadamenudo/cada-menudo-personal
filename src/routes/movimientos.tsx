@@ -11,6 +11,8 @@ import { useEffect, useMemo, useState } from "react";
 import { PageHeading } from "@/components/personal/shell";
 import { money, pageHead, useDemo } from "@/components/personal/demo";
 import { kindLabel, kinds } from "@/components/personal/categories";
+import { PeriodPicker } from "@/components/personal/period";
+import { formatDay, inRange, resolvePeriod } from "@/components/personal/periods";
 import { deliverFile, movementsWorkbook } from "@/components/personal/export";
 export const Route = createFileRoute("/movimientos")({
   validateSearch: (s: Record<string, unknown>): { q?: string; tipo?: string } => ({
@@ -26,16 +28,18 @@ function Movements() {
   const { movements } = useDemo();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+  const period = resolvePeriod(search);
   const rows = useMemo(
     () =>
       movements.filter(
         (m) =>
+          inRange(m.date, period) &&
           (!search.tipo || m.type === search.tipo) &&
           `${m.name} ${m.category} ${m.subcategory}`
             .toLowerCase()
             .includes((search.q ?? "").toLowerCase()),
       ),
-    [movements, search.tipo, search.q],
+    [movements, search.tipo, search.q, period.from, period.to],
   );
   // El archivo se prepara antes del clic para que la descarga también funcione en móvil.
   const [file, setFile] = useState<Blob | null>(null);
@@ -58,6 +62,13 @@ function Movements() {
         title="Lo que entra, lo que sale y lo que guardas."
         description="Tu día a día, sin perder el hilo."
       />
+      <div className="period-row">
+        <span className="section-label">Movimientos del periodo</span>
+        <PeriodPicker
+          period={period}
+          onChange={(next) => void navigate({ search: { ...search, ...next } })}
+        />
+      </div>
       <section className="panel">
         <div className="list-toolbar">
           <div className="filter-tabs">
@@ -113,7 +124,7 @@ function Movements() {
             <div className="movement-name">
               <strong>{m.name}</strong>
               <span>
-                {m.category} · {m.subcategory} · {m.date}
+                {m.category} · {m.subcategory} · {formatDay(m.date)}
               </span>
             </div>
             <strong className={`movement-amount ${m.type === "ingreso" ? "positive" : ""}`}>
@@ -125,12 +136,12 @@ function Movements() {
         {rows.length === 0 && (
           <div className="empty-state">
             <Wallet size={30} />
-            <h3>No hay movimientos con esa búsqueda</h3>
-            <p>Prueba con otro nombre o cambia el filtro.</p>
+            <h3>No hay movimientos que mostrar</h3>
+            <p>Prueba con otro periodo, otro nombre o cambia el filtro.</p>
           </div>
         )}
         <div className="list-total">
-          {rows.length} movimientos de ejemplo · Diciembre 2026 · El Excel incluye los que ves aquí
+          {rows.length} movimientos de ejemplo · {period.label} · El Excel incluye los que ves aquí
         </div>
       </section>
     </>

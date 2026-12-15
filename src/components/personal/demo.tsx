@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { initialCategories, mapSubs, type Category, type Kind, type SubInput } from "./categories";
+import { MONTHS, TODAY } from "./periods";
 export type Movement = {
   id: number;
   name: string;
@@ -7,64 +8,55 @@ export type Movement = {
   subcategory: string;
   amount: number;
   type: Kind;
+  /** Fecha en formato AAAA-MM-DD. */
   date: string;
 };
-export const initialMovements: Movement[] = [
-  {
-    id: 1,
-    name: "Compra del supermercado",
-    category: "Alimentación",
-    subcategory: "Supermercado",
-    amount: 86.4,
-    type: "gasto",
-    date: "15 dic",
-  },
-  {
-    id: 2,
-    name: "Café con amigos",
-    category: "Alimentación",
-    subcategory: "Comidas fuera",
-    amount: 12.5,
-    type: "gasto",
-    date: "14 dic",
-  },
-  {
-    id: 3,
-    name: "Salario de diciembre",
-    category: "Pago por trabajo",
-    subcategory: "Salario",
-    amount: 2800,
-    type: "ingreso",
-    date: "13 dic",
-  },
-  {
-    id: 4,
-    name: "Internet de casa",
-    category: "Telecomunicaciones",
-    subcategory: "Internet",
-    amount: 45,
-    type: "gasto",
-    date: "12 dic",
-  },
-  {
-    id: 5,
-    name: "Gasolina",
-    category: "Transportación",
-    subcategory: "Gasolina",
-    amount: 38,
-    type: "gasto",
-    date: "12 dic",
-  },
-  {
-    id: 6,
-    name: "Aporte para vacaciones",
-    category: "Meta específica",
-    subcategory: "Vacaciones",
-    amount: 100,
-    type: "ahorro",
-    date: "10 dic",
-  },
-];
+// Datos de ejemplo de todo 2026, hasta el día de «hoy» de la propuesta.
+const round = (n: number) => Math.round(n * 100) / 100;
+const yearOfExamples = (): Movement[] => {
+  const rows: Omit<Movement, "id">[] = [];
+  for (let m = 1; m <= 12; m++) {
+    const vary = 1 + ((m % 5) - 2) * 0.09;
+    const mes = MONTHS[m - 1] ?? "";
+    const row = (
+      day: number,
+      type: Kind,
+      name: string,
+      category: string,
+      subcategory: string,
+      amount: number,
+    ) =>
+      rows.push({
+        name,
+        category,
+        subcategory,
+        amount: round(amount),
+        type,
+        date: `2026-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+      });
+    row(1, "gasto", "Alquiler", "Casa", "Hipoteca / Alquiler", 900);
+    row(3, "gasto", "Compra del supermercado", "Alimentación", "Supermercado", 82 * vary);
+    row(5, "ahorro", "Fondo de tranquilidad", "Emergencia", "Fondo corto plazo", m < 7 ? 200 : 350);
+    row(8, "gasto", "Factura de electricidad", "Casa", "Servicios básicos", 62 * vary);
+    if (m % 3 === 0)
+      row(8, "ingreso", "Comisión del trimestre", "Pago por trabajo", "Comisión", 400);
+    row(10, "ahorro", "Aporte para vacaciones", "Meta específica", "Vacaciones", 100);
+    row(12, "gasto", "Gasolina", "Transportación", "Gasolina", 38 * vary);
+    row(12, "gasto", "Internet de casa", "Telecomunicaciones", "Internet", 45);
+    row(13, "ingreso", `Salario de ${mes}`, "Pago por trabajo", "Salario", 2800);
+    row(14, "gasto", "Café con amigos", "Alimentación", "Comidas fuera", 12.5 * vary);
+    row(15, "gasto", "Compra del supermercado", "Alimentación", "Supermercado", 86.4 * vary);
+    row(20, "gasto", "Streaming", "Entretenimiento", "Streaming", 15);
+    row(22, "gasto", "Seguro del auto", "Seguros", "Auto", 110);
+    row(25, "gasto", "Plan de teléfono", "Telecomunicaciones", "Teléfono", 40);
+    row(27, "gasto", "Salida al cine", "Entretenimiento", "Cine", 24 * vary);
+  }
+  return rows
+    .filter((r) => r.date <= TODAY)
+    .map((r, i) => ({ ...r, id: i + 1 }))
+    .reverse();
+};
+export const initialMovements: Movement[] = yearOfExamples();
 export const money = (n: number) =>
   new Intl.NumberFormat("es-US", { style: "currency", currency: "USD" }).format(n);
 /** Disponible del mes: ingresos menos gastos menos ahorro. */
@@ -102,7 +94,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     <DemoContext.Provider
       value={{
         movements,
-        add: (m) => setMovements((prev) => [{ ...m, id: Date.now(), date: "Hoy" }, ...prev]),
+        add: (m) => setMovements((prev) => [{ ...m, id: Date.now(), date: TODAY }, ...prev]),
         categories,
         toggleCategory: (id) =>
           setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, active: !c.active } : c))),

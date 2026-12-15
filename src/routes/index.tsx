@@ -2,8 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
   Wallet,
   TrendingUp,
   PiggyBank,
@@ -17,16 +15,18 @@ import {
   Flag,
   CalendarDays,
 } from "lucide-react";
-import { useState } from "react";
 import { PageHeading, SectionLink } from "@/components/personal/shell";
+import { PeriodPicker } from "@/components/personal/period";
 import {
-  available,
-  initialMovements,
-  money,
-  pageHead,
-  useDemo,
-  type Movement,
-} from "@/components/personal/demo";
+  byMonth,
+  formatDay,
+  inRange,
+  monthName,
+  resolvePeriod,
+  TODAY,
+  totals,
+} from "@/components/personal/periods";
+import { available, money, pageHead, useDemo, type Movement } from "@/components/personal/demo";
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead("Inicio", "Tu dinero más claro. Revisa tus movimientos y avanza hacia tus metas."),
@@ -48,7 +48,7 @@ function MovementRows({ movements }: { movements: Movement[] }) {
             <div className="movement-name">
               <strong>{m.name}</strong>
               <span>
-                {m.subcategory} <span className="separator">·</span> {m.date}
+                {m.subcategory} <span className="separator">·</span> {formatDay(m.date)}
               </span>
             </div>
             <strong className={`movement-amount ${m.type === "ingreso" ? "positive" : ""}`}>
@@ -63,15 +63,24 @@ function MovementRows({ movements }: { movements: Movement[] }) {
 }
 function Home() {
   const { movements } = useDemo();
-  const [month, setMonth] = useState(12);
-  const monthName = month === 12 ? "Diciembre" : "Noviembre";
-  const added = movements.filter((m) => m.id > initialMovements.length);
-  const income =
-    3200 + added.filter((m) => m.type === "ingreso").reduce((sum, m) => sum + m.amount, 0);
-  const expenses =
-    1485.9 + added.filter((m) => m.type === "gasto").reduce((sum, m) => sum + m.amount, 0);
-  const savings =
-    450 + added.filter((m) => m.type === "ahorro").reduce((sum, m) => sum + m.amount, 0);
+  const period = resolvePeriod(Route.useSearch());
+  const navigate = Route.useNavigate();
+  const rows = movements.filter((m) => inRange(m.date, period));
+  const { ingreso: income, gasto: expenses, ahorro: savings } = totals(rows);
+  const several = period.months > 1;
+  const average = (n: number) => `Unos ${money(n / period.months)} al mes`;
+  const months = byMonth(rows, period);
+  const top = Math.max(1, ...months.flatMap((m) => [m.ingreso, m.gasto, m.ahorro]));
+  const before = period.previous
+    ? totals(movements.filter((m) => period.previous && inRange(m.date, period.previous))).gasto
+    : 0;
+  const change = before > 0 ? Math.round(((expenses - before) / before) * 100) : null;
+  const balanceLabel =
+    period.month === TODAY.slice(0, 7)
+      ? "Disponible este mes"
+      : period.month
+        ? `Te quedó en ${monthName(period.month)}`
+        : "Te quedó en el periodo";
   return (
     <>
       <PageHeading
@@ -80,39 +89,16 @@ function Home() {
         description="Todo lo importante, en un solo lugar."
       />
       <div className="period-row">
-        <span className="section-label">Así va tu mes</span>
-        <div className="month-picker">
-          <button
-            aria-label="Mes anterior"
-            className="icon-button"
-            disabled={month === 11}
-            onClick={() => setMonth(11)}
-          >
-            <ChevronLeft size={16} />
-          </button>
-          <CalendarDays size={16} />
-          <span>{monthName} 2026</span>
-          <button
-            aria-label="Mes siguiente"
-            className="icon-button"
-            disabled={month === 12}
-            onClick={() => setMonth(12)}
-          >
-            <ChevronRight size={16} />
-          </button>
-        </div>
+        <span className="section-label">{several ? "Así va tu periodo" : "Así va tu mes"}</span>
+        <PeriodPicker period={period} onChange={(next) => void navigate({ search: next })} />
       </div>
-      <section className="summary-grid" aria-label="Resumen del mes">
+      <section className="summary-grid" aria-label="Resumen del periodo">
         <div className="balance-card">
           <div className="balance-top">
-            <span>Disponible este mes</span>
+            <span>{balanceLabel}</span>
             <Wallet size={22} />
           </div>
-          <div className="balance-value">
-            {money(
-              month === 12 ? available(income, expenses, savings) : available(3000, 1480, 350),
-            )}
-          </div>
+          <div className="balance-value">{money(available(income, expenses, savings))}</div>
           <div className="balance-note">
             <span className="balance-check">✓</span> Tus ingresos menos tus gastos y tu ahorro
           </div>
@@ -123,9 +109,9 @@ function Home() {
             <ArrowDownLeft size={21} />
           </span>
           <span>Ingresos</span>
-          <strong>{money(month === 12 ? income : 3000)}</strong>
+          <strong>{money(income)}</strong>
           <small>
-            <TrendingUp size={14} /> Un buen comienzo
+            <TrendingUp size={14} /> {several ? average(income) : "Un buen comienzo"}
           </small>
         </div>
         <div className="stat-card">
@@ -133,16 +119,16 @@ function Home() {
             <ArrowUpRight size={21} />
           </span>
           <span>Gastos</span>
-          <strong>{money(month === 12 ? expenses : 1480)}</strong>
-          <small>Lo que has usado este mes</small>
+          <strong>{money(expenses)}</strong>
+          <small>{several ? average(expenses) : "Lo que has usado este mes"}</small>
         </div>
         <div className="stat-card">
           <span className="stat-icon violet">
             <PiggyBank size={21} />
           </span>
           <span>Ahorro</span>
-          <strong>{money(month === 12 ? savings : 350)}</strong>
-          <small>Ya reservado para tus sueños</small>
+          <strong>{money(savings)}</strong>
+          <small>{several ? average(savings) : "Ya reservado para tus sueños"}</small>
         </div>
       </section>
       <div className="insight-strip">
@@ -150,11 +136,55 @@ function Home() {
           <Sparkles size={23} />
         </span>
         <div>
-          <strong>Vas a tu ritmo. Y vas bien.</strong>
-          <p>Has reservado dinero para tus metas. Los pequeños pasos también son progreso.</p>
+          <strong>
+            {change !== null && change > 0
+              ? "Un vistazo a tus gastos."
+              : "Vas a tu ritmo. Y vas bien."}
+          </strong>
+          <p>
+            {change === null || !period.previous
+              ? "Has reservado dinero para tus metas. Los pequeños pasos también son progreso."
+              : change === 0
+                ? `Gastaste lo mismo que en ${period.previous.label}.`
+                : `Gastaste ${Math.abs(change)} % ${change < 0 ? "menos" : "más"} que en ${period.previous.label}.`}
+          </p>
         </div>
         <span className="insight-tag">Un consejo de Menudito</span>
       </div>
+      {months.length > 1 && (
+        <section className="panel month-chart-panel">
+          <div className="panel-heading">
+            <div>
+              <h2>Mes a mes</h2>
+              <p>Lo que entró, lo que salió y lo que guardaste.</p>
+            </div>
+            <div className="chart-legend">
+              <span className="ingreso">Ingresos</span>
+              <span className="gasto">Gastos</span>
+              <span className="ahorro">Ahorro</span>
+            </div>
+          </div>
+          <ul
+            className="month-chart"
+            style={{ gridTemplateColumns: `repeat(${months.length}, 1fr)` }}
+          >
+            {months.map((m) => (
+              <li
+                key={m.month}
+                aria-label={`${m.label}: ingresos ${money(m.ingreso)}, gastos ${money(m.gasto)}, ahorro ${money(m.ahorro)}`}
+                title={`Ingresos ${money(m.ingreso)} · Gastos ${money(m.gasto)} · Ahorro ${money(m.ahorro)}`}
+              >
+                <div className="bars" aria-hidden="true">
+                  <span className="ingreso" style={{ height: `${(m.ingreso / top) * 100}%` }} />
+                  <span className="gasto" style={{ height: `${(m.gasto / top) * 100}%` }} />
+                  <span className="ahorro" style={{ height: `${(m.ahorro / top) * 100}%` }} />
+                </div>
+                <small>{m.label}</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="home-columns">
         <div>
           <section className="panel">
@@ -165,12 +195,10 @@ function Home() {
               </div>
               <SectionLink to="/movimientos">Ver todos</SectionLink>
             </div>
-            {month === 12 ? (
-              <MovementRows movements={movements.slice(0, 5)} />
+            {rows.length > 0 ? (
+              <MovementRows movements={rows.slice(0, 5)} />
             ) : (
-              <div className="empty-state">
-                El detalle de noviembre no está incluido en esta propuesta.
-              </div>
+              <div className="empty-state">No hay movimientos en este periodo.</div>
             )}
             <Link to="/registrar" className="panel-bottom-link">
               + Añadir un movimiento

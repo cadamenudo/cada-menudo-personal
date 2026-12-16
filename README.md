@@ -6,8 +6,13 @@ Todos los datos son de ejemplo y viven en memoria: se reinician al recargar.
 ## Dos formas de usarla
 
 ### 1. Versión HTML (sin instalar nada)
-Descarga `docs/cada-menudo-personal.html` y ábrelo con doble clic en cualquier navegador. Es un solo archivo con todo incluido
-(estilos, logo y lógica). Navega con direcciones tipo `cada-menudo-personal.html#/movimientos`.
+Está en `docs/index.html`. Es un solo archivo con todo incluido (estilos, logo y lógica) y se navega con direcciones
+tipo `index.html#/movimientos`. Hay dos formas de verla:
+- **En el navegador, desde GitHub:** activa GitHub Pages en el repositorio (Settings → Pages → Deploy from a branch →
+  rama `main`, carpeta `/docs`). GitHub da una dirección pública para abrirla. Ojo: esa dirección la puede ver cualquiera
+  que la tenga, aunque el repositorio sea privado, y en repositorios privados Pages requiere un plan de pago de GitHub.
+- **Sin publicar nada:** descarga `docs/index.html` (botón de descarga en GitHub) y ábrelo con doble clic.
+
 - Necesita internet solo para la tipografía DM Sans.
 - En esta versión «Tu opinión cuenta» (Ayuda) abre el correo a tech@cadamenudo.com en lugar de guardar el comentario.
 - Es una copia del 16 dic 2026: no se regenera sola con los cambios posteriores del código.

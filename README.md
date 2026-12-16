@@ -1,24 +1,58 @@
-# Cada Menudo Personal
+# Cada Menudo Personal · propuesta navegable
 
-Improve Cada Menudo personal. tengo una app ya montada queremos mejorar la experiencia. Es la version personal de cada menudo business.  que sugieres?
+Versión personal de Cada Menudo (computadora y móvil), hecha para validar pantallas y facilidad de uso.
+Todos los datos son de ejemplo y viven en memoria: se reinician al recargar.
 
-This project was built with [Lovable](https://lovable.dev).
+## Dos formas de usarla
 
-## Build with Lovable
+### 1. Versión HTML (sin instalar nada)
+Descarga `docs/cada-menudo-personal.html` y ábrelo con doble clic en cualquier navegador. Es un solo archivo con todo incluido
+(estilos, logo y lógica). Navega con direcciones tipo `cada-menudo-personal.html#/movimientos`.
+- Necesita internet solo para la tipografía DM Sans.
+- En esta versión «Tu opinión cuenta» (Ayuda) abre el correo a tech@cadamenudo.com en lugar de guardar el comentario.
+- Es una copia del 16 dic 2026: no se regenera sola con los cambios posteriores del código.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/30b74151-e0ba-4ae0-8b4d-939768236ae7).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+### 2. Código fuente (para desarrollar)
+Requisitos: Node 20+ y npm (o Bun).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+git clone https://github.com/cadamenudo/cada-menudo-personal.git
+cd cada-menudo-personal
+npm install
+npm run dev            # http://localhost:8080
+npm test               # pruebas de las reglas (vitest)
+npm run build          # versión de producción
 ```
+
+El archivo `.env` del repositorio solo trae direcciones y claves públicas del backend de la propuesta (hace falta para enviar
+opiniones desde Ayuda). Para apuntar a otro backend, usa `.env.example` como plantilla. No subas claves privadas.
+
+## Cómo trabajar con este repositorio
+- Está sincronizado con el proyecto en Lovable en los dos sentidos: lo que se cambia en Lovable llega aquí como commits,
+  y lo que se sube a la rama principal (`main`) aparece en Lovable.
+- Solo se sincroniza la rama principal. Trabaja en ramas y pull requests, y fusiona a `main` cuando esté listo.
+- No reescribas el historial de `main` (force-push, rebase o squash): Lovable reemplazaría su versión por la del repositorio.
+- No edites a mano `src/routeTree.gen.ts`, `bun.lock` ni los tipos generados del backend.
+
+Stack: TanStack Start (React 19 + TypeScript), Tailwind CSS 4, Radix UI, lucide-react, write-excel-file.
+
+## Mapa del código
+| Ruta | Qué hay |
+| --- | --- |
+| `src/routes/` | Una pantalla por archivo: `index` (Inicio), `movimientos`, `registrar`, `analisis`, `metas`, `mas`, `categorias`, `presupuesto`, `familia`, `recordatorios`, `perfil`, `suscripcion`, `ayuda`, `terminos`, `privacidad`. |
+| `src/routes/__root.tsx` | Marco común; periodo (`periodo`, `mes`, `desde`, `hasta`) y persona (`persona`) viajan en la dirección. |
+| `src/components/personal/demo.tsx` | Estado de ejemplo compartido (movimientos, metas, presupuesto, familia, recordatorios, moneda). Aquí se conectaría el backend real. |
+| `src/components/personal/*.ts` | Reglas puras con pruebas: `periods`, `movements`, `categories`, `budgets`, `analysis`, `people`, `goals`, `reminders`, `dictation`, `currencies`, `export`, `feedback`. |
+| `src/components/personal/shell.tsx` | Menú lateral, barra superior y navegación móvil. |
+| `src/styles.css` | Diseño (violeta, DM Sans, tarjetas). |
+| `src/test/` | Pruebas automáticas. |
+| `drizzle/` | Tabla `feedback_submissions` (opiniones de Ayuda). |
+| `AGENTS.md` | Decisiones técnicas y reglas del producto. |
+| `roadmap.md` | Lo hecho y lo pendiente. |
+
+## Notas para el equipo
+- El logo se sirve desde el almacenamiento de Lovable (`src/assets/personal-logo.png.asset.json`). Fuera de Lovable no carga:
+  copia `docs/personal-logo.png` a `src/assets/` y cambia el import en `src/components/personal/shell.tsx` por
+  `import personalLogo from "../../assets/personal-logo.png"` usando `personalLogo` como `src`.
+- Hoy la fecha de la propuesta es fija (`TODAY` en `periods.ts`, 15 dic 2026) para que los ejemplos tengan sentido.
+- Pendiente para la versión real: cuentas e invitaciones reales, guardar datos y recibos, avisos de recordatorios por correo o mensaje.

@@ -1,4 +1,5 @@
 # Propuesta navegable Cada Menudo Personal
+- [x] Unificar iconos y colores de Ingresos, Gastos y Ahorro en Movimientos y Análisis, también en el HTML; comprobar computadora y móvil.
 - [x] Parte legal: Términos y Privacidad vigentes de cadamenudo.com en páginas propias, enlazadas en Ayuda y en el pie.
 - [x] Ayuda como en Business (WhatsApp y correo de atención) con «Tu opinión cuenta»: los comentarios se guardan y avisan al dueño del proyecto.
 - [ ] Aviso de comentarios directo a tech@cadamenudo.com: necesita verificar el dominio de correo.

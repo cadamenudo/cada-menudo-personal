@@ -55,3 +55,4 @@ use the editor.
 - Rename people through the demo context with stable IDs so filters, movements and exports retain their assignments; Perfil and Mi familia use the same name. With one visible person, Espacio activo offers only that person without overriding mobile shared filters. Key profile drafts by viewer so switching viewers never saves another person's draft.
 
 - Scope account desktop grids to profile/subscription; keep mobile stacking.
+- Use `.kind-filters` for Movimientos and Análisis type controls with the existing semantic tones and Inicio icons, so selected states preserve each type's identity.

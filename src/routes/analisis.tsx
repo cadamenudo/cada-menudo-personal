@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ChevronRight, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowDownLeft, ArrowUpRight, PiggyBank, ChevronRight, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { PageHeading } from "@/components/personal/shell";
 import { PeriodPicker } from "@/components/personal/period";
@@ -106,15 +106,18 @@ function Analysis() {
         description="Por categoría, por subcategoría y mes a mes."
       />
       <div className="period-row">
-        <div className="filter-tabs kind-tabs analysis-tabs">
+        <div className="filter-tabs kind-tabs analysis-tabs kind-filters">
           {kinds.map((k) => (
             <button
               key={k}
               aria-pressed={k === kind}
-              className={k === kind ? "selected" : ""}
+              className={`${k}${k === kind ? " selected" : ""}`}
               onClick={() => void navigate({ search: { tipo: k } })}
             >
-              <span className={`kind-dot ${k}`} /> {kindLabel[k]}
+              <span className={`type-icon ${k === "ingreso" ? "green" : k === "gasto" ? "peach" : "violet"}`} aria-hidden="true">
+                {k === "ingreso" ? <ArrowDownLeft size={18} /> : k === "gasto" ? <ArrowUpRight size={18} /> : <PiggyBank size={18} />}
+              </span>
+              {kindLabel[k]}
             </button>
           ))}
         </div>

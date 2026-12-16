@@ -287,16 +287,22 @@ function Movements() {
       />
       <section className="panel">
         <div className="list-toolbar">
-          <div className="filter-tabs">
+          <div className="filter-tabs kind-filters">
             {[
               { label: "Todos", value: "" },
               ...kinds.map((k) => ({ label: kindLabel[k], value: k })),
             ].map((t) => (
               <button
                 key={t.label}
-                className={(search.tipo ?? "") === t.value ? "selected" : ""}
+                aria-pressed={(search.tipo ?? "") === t.value}
+                className={`${t.value || "todos"}${(search.tipo ?? "") === t.value ? " selected" : ""}`}
                 onClick={() => navigate({ search: { ...search, tipo: t.value } })}
               >
+                {t.value && (
+                  <span className={`type-icon ${t.value === "ingreso" ? "green" : t.value === "gasto" ? "peach" : "violet"}`} aria-hidden="true">
+                    {t.value === "ingreso" ? <ArrowDownLeft size={18} /> : t.value === "gasto" ? <ArrowUpRight size={18} /> : <PiggyBank size={18} />}
+                  </span>
+                )}
                 {t.label}
               </button>
             ))}

@@ -2936,6 +2936,75 @@ button.budget-head {
 .analysis-tabs {
   margin-bottom: 0;
 }
+.kind-filters {
+  gap: 4px;
+  min-width: 0;
+}
+.kind-filters button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.kind-filters .ingreso {
+  --filter-ink: var(--success);
+  --filter-soft: var(--success-soft);
+}
+.kind-filters .gasto {
+  --filter-ink: var(--peach-ink);
+  --filter-soft: var(--peach);
+}
+.kind-filters .ahorro {
+  --filter-ink: var(--violet-ink);
+  --filter-soft: var(--soft-violet);
+}
+.kind-filters button:not(.todos) {
+  color: var(--filter-ink);
+}
+.kind-filters button.selected:not(.todos) {
+  border-color: var(--filter-ink);
+  background: var(--filter-soft);
+  box-shadow: none;
+  font-weight: 700;
+}
+.kind-filters .selected .type-icon {
+  background: var(--card);
+}
+.kind-filters .todos.selected {
+  color: var(--foreground);
+  border-color: var(--border);
+  box-shadow: none;
+}
+.kind-filters button:focus-visible {
+  outline: 2px solid var(--filter-ink, var(--primary));
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .kind-filters {
+    width: 100%;
+    gap: 3px;
+  }
+  .kind-filters button {
+    flex: 1;
+    gap: 5px;
+    padding: 7px 5px;
+  }
+  .kind-filters .type-icon {
+    width: 25px;
+    height: 25px;
+    border-radius: 7px;
+  }
+  .list-toolbar .kind-filters button {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+  }
+}
 .analysis-view {
   overflow-anchor: none;
 }

@@ -4010,3 +4010,13 @@ button.budget-head {
     display: block;
   }
 }
+
+/* En teléfonos, iOS amplía la página al tocar un campo con letra menor de 16px
+   y el contenido se sale de la pantalla. Con 16px no hay ampliación. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not(.amount-input.big input),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

@@ -271,16 +271,16 @@ function Register() {
               <div className="type-options">
                 {(
                   [
-                    { value: "ingreso", label: "Ingreso", icon: ArrowDownLeft },
-                    { value: "gasto", label: "Gasto", icon: ArrowUpRight },
-                    { value: "ahorro", label: "Ahorro", icon: PiggyBank },
+                    { value: "ingreso", label: "Ingreso", icon: ArrowDownLeft, tone: "green" },
+                    { value: "gasto", label: "Gasto", icon: ArrowUpRight, tone: "peach" },
+                    { value: "ahorro", label: "Ahorro", icon: PiggyBank, tone: "violet" },
                   ] as const
                 ).map((o) => (
                   <button
                     key={o.value}
                     type="button"
                     aria-pressed={type === o.value}
-                    className={type === o.value ? "selected" : ""}
+                    className={`${o.value}${type === o.value ? " selected" : ""}`}
                     onClick={() => {
                       setType(o.value);
                       setChosen("");
@@ -288,7 +288,10 @@ function Register() {
                       setShowAll(false);
                     }}
                   >
-                    <o.icon size={20} /> {o.label}
+                    <span className={`type-icon ${o.tone}`}>
+                      <o.icon size={18} />
+                    </span>
+                    <span>{o.label}</span>
                   </button>
                 ))}
               </div>

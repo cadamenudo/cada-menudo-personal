@@ -5,6 +5,7 @@ import { useDemo } from "./demo";
 import { EVERYONE, ME, personFilter, SHARED } from "./people";
 import { dueLabel, groupReminders, needsAttention } from "./reminders";
 import { TODAY, formatDay } from "./periods";
+import { SUPPORT_WHATSAPP } from "./feedback";
 import {
   House,
   ArrowLeft,
@@ -279,6 +280,10 @@ export function PersonalShell({ children }: { children: ReactNode }) {
             <span className="legal-links">
               <Link to="/terminos">Términos</Link> y <Link to="/privacidad">Privacidad</Link> /{" "}
               <a href="mailto:tech@cadamenudo.com">tech@cadamenudo.com</a>
+              {" / "}
+              <a href={SUPPORT_WHATSAPP} target="_blank" rel="noopener noreferrer">
+                WhatsApp
+              </a>
             </span>
           </footer>
         </main>

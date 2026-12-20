@@ -283,13 +283,11 @@ function Home() {
               <strong>
                 {money(progress?.saved ?? 0)} <span>de {money(featuredGoal?.total ?? 0)}</span>
               </strong>
-              <small>
-                {progress
-                  ? progress.remaining > 0
+              {progress && <small>
+                {progress.remaining > 0
                     ? `Te faltan ${money(progress.remaining)}`
-                    : "¡Meta alcanzada!"
-                  : "Cada menudo cuenta."}
-              </small>
+                    : "¡Meta alcanzada!"}
+              </small>}
             </div>
             <Link to="/metas" className="button outline full">
               Ver mis metas <ArrowRight size={16} />

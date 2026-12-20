@@ -130,7 +130,6 @@ export function PersonalShell({ children }: { children: ReactNode }) {
             <br />
             Grandes cambios.
           </strong>
-          <p>Cada menudo cuenta para la vida que quieres.</p>
         </div>
         <Link className="help-link" to="/mas">
           <CircleHelp size={18} /> Ayuda y más
@@ -276,9 +275,6 @@ export function PersonalShell({ children }: { children: ReactNode }) {
           )}
           {children}
           <footer className="page-footer">
-            <span>
-              <Sprout size={14} /> Cada menudo cuenta.
-            </span>
             <span>Datos de ejemplo · No se guardan al recargar</span>
             <span className="legal-links">
               <Link to="/terminos">Términos</Link> y <Link to="/privacidad">Privacidad</Link> /{" "}

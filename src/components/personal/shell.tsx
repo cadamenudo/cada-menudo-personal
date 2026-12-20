@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import personalLogo from "../../assets/personal-logo.png.asset.json";
+import personalLogo from "../../assets/personal-logo-transparente.png.asset.json";
 import { useDemo } from "./demo";
 import { EVERYONE, ME, personFilter, SHARED } from "./people";
 import { dueLabel, groupReminders, needsAttention } from "./reminders";
@@ -80,8 +80,8 @@ export function PersonalShell({ children }: { children: ReactNode }) {
           <img
             src={personalLogo.url}
             alt="Cada Menudo Personal"
-            width={1012}
-            height={483}
+            width={1132}
+            height={245}
             fetchPriority="high"
           />
         </Link>
@@ -158,7 +158,7 @@ export function PersonalShell({ children }: { children: ReactNode }) {
             </strong>
           </span>
           <Link to="/" className="mobile-brand" aria-label="Cada Menudo Personal · Inicio">
-            <img src={personalLogo.url} alt="Cada Menudo Personal" width={1012} height={483} />
+            <img src={personalLogo.url} alt="Cada Menudo Personal" width={1132} height={245} fetchPriority="high" />
           </Link>
           <div className="topbar-actions">
             <span className="demo-badge">Propuesta navegable</span>

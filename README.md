@@ -56,7 +56,7 @@ Stack: TanStack Start (React 19 + TypeScript), Tailwind CSS 4, Radix UI, lucide-
 | `roadmap.md` | Lo hecho y lo pendiente. |
 
 ## Notas para el equipo
-- El logo se sirve desde el almacenamiento de Lovable (`src/assets/personal-logo.png.asset.json`). Fuera de Lovable no carga:
+- El logo oficial transparente está en `docs/personal-logo.png` y se incluye en el HTML. La app lo sirve desde el almacenamiento de Lovable (`src/assets/personal-logo-transparente.png.asset.json`). Fuera de Lovable no carga:
   copia `docs/personal-logo.png` a `src/assets/` y cambia el import en `src/components/personal/shell.tsx` por
   `import personalLogo from "../../assets/personal-logo.png"` usando `personalLogo` como `src`.
 - Hoy la fecha de la propuesta es fija (`TODAY` en `periods.ts`, 15 dic 2026) para que los ejemplos tengan sentido.

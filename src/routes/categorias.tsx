@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ChevronDown, Pencil, Plus, Repeat, Trash2 } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ChevronDown, Pencil, PiggyBank, Plus, Repeat, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { PageHeading } from "@/components/personal/shell";
 import { pageHead, useDemo, validAmount } from "@/components/personal/demo";
@@ -206,11 +206,12 @@ function Categories() {
           </button>
         </form>
       )}
-      <div className="filter-tabs kind-tabs">
+      <div className="filter-tabs kind-tabs kind-filters">
         {kinds.map((k) => (
           <button
             key={k}
-            className={k === kind ? "selected" : ""}
+            aria-pressed={k === kind}
+            className={`${k}${k === kind ? " selected" : ""}`}
             onClick={() => {
               setOpen("");
               setEditing(null);
@@ -218,7 +219,10 @@ function Categories() {
               void navigate({ search: { tipo: k } });
             }}
           >
-            <span className={`kind-dot ${k}`} /> {kindLabel[k]}
+            <span className={`type-icon ${k === "ingreso" ? "green" : k === "gasto" ? "peach" : "violet"}`} aria-hidden="true">
+              {k === "ingreso" ? <ArrowDownLeft size={18} /> : k === "gasto" ? <ArrowUpRight size={18} /> : <PiggyBank size={18} />}
+            </span>
+            {kindLabel[k]}
           </button>
         ))}
       </div>

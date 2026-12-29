@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowDownLeft, ArrowUpRight, PiggyBank, ChevronRight, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowDownLeft, ArrowUpRight, PiggyBank, ChevronDown, ChevronRight, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { PageHeading } from "@/components/personal/shell";
 import { PeriodPicker } from "@/components/personal/period";
 import { pageHead, useDemo } from "@/components/personal/demo";
 import { kindLabel, kinds, type Kind } from "@/components/personal/categories";
-import { breakdown, monthlyShare } from "@/components/personal/analysis";
+import { breakdown, groupSlices, monthlyShare } from "@/components/personal/analysis";
 import { PersonFilter } from "@/components/personal/person";
 import { forPerson, personFilter } from "@/components/personal/people";
 import {
@@ -74,6 +74,20 @@ function Analysis() {
   const change = before > 0 ? Math.round(((total - before) / before) * 100) : null;
   const what = cat ?? kindLabel[kind].toLowerCase();
   const scope = JSON.stringify([kind, cat, who, period.from, period.to]);
+  // Con muchas categorías, la dona y la lista muestran las principales y agrupan el resto.
+  const { shown, rest, others } = groupSlices(slices);
+  const REST = "\u0000resto";
+  const noun = cat ? "subcategorías" : "categorías";
+  const restLabel = `Otras ${rest.length} ${noun}`;
+  const donutSlices = others ? [...shown, { ...others, name: REST }] : shown;
+  const tone = (name: string) => {
+    const i = shown.findIndex((s) => s.name === name);
+    return i < 0 ? "viz-rest" : `viz-${(i % COLORS) + 1}`;
+  };
+  const label = (name: string) => (name === REST ? restLabel : name);
+  const [expanded, setExpanded] = useState("");
+  const showRest = expanded === JSON.stringify([kind, cat]);
+  const toggleRest = () => setExpanded(showRest ? "" : JSON.stringify([kind, cat]));
   const [selection, setSelection] = useState<{
     scope: string;
     chart: "donut" | "month";
@@ -81,7 +95,7 @@ function Analysis() {
   } | null>(null);
   const active = selection?.scope === scope ? selection : null;
   const selectedSlice =
-    active?.chart === "donut" ? slices.find((s) => s.name === active.name) : undefined;
+    active?.chart === "donut" ? donutSlices.find((s) => s.name === active.name) : undefined;
   const selectedMonth =
     active?.chart === "month" ? months.find((m) => m.month === active.name) : undefined;
   const monthlyTotal = months.reduce((sum, m) => sum + m[kind], 0);
@@ -91,7 +105,9 @@ function Analysis() {
     return navigate({ search: { tipo: kind, cat: name }, resetScroll: false });
   }
   function openSlice(name: string) {
-    if (cat) {
+    if (name === REST) {
+      setExpanded(JSON.stringify([kind, cat]));
+    } else if (cat) {
       void navigate({ to: "/movimientos", search: { q: name, tipo: kind } });
     } else {
       void openCategory(name);
@@ -187,14 +203,17 @@ function Analysis() {
                 <div className="donut">
                   <svg viewBox="0 0 120 120" role="group" aria-label={`Reparto de ${what}`}>
                     <g transform="rotate(-90 60 60)">
-                      {slices.map((s, i) => {
-                        const length = Math.max(0, s.share * C - (slices.length > 1 ? 1.5 : 0));
+                      {donutSlices.map((s) => {
+                        const length = Math.max(
+                          0,
+                          s.share * C - (donutSlices.length > 1 ? 1.5 : 0),
+                        );
                         const dash = offset;
                         offset += s.share * C;
                         return (
                           <circle
                             key={s.name}
-                            className={`viz-${(i % COLORS) + 1}`}
+                            className={tone(s.name)}
                             cx="60"
                             cy="60"
                             r={R}
@@ -204,7 +223,7 @@ function Analysis() {
                             strokeDashoffset={-dash}
                             role="button"
                             tabIndex={0}
-                            aria-label={`Detalle de ${s.name}: ${money(s.total)}, ${percent(s.share)}`}
+                            aria-label={`Detalle de ${label(s.name)}: ${money(s.total)}, ${percent(s.share)}`}
                             aria-describedby={
                               selectedSlice?.name === s.name ? "donut-detail" : undefined
                             }
@@ -234,9 +253,9 @@ function Analysis() {
                     <div
                       id="donut-detail"
                       role="tooltip"
-                      className={`donut-detail viz-${(slices.indexOf(selectedSlice) % COLORS) + 1}`}
+                      className={`donut-detail ${tone(selectedSlice.name)}`}
                     >
-                      <span>{selectedSlice.name}</span>
+                      <span>{label(selectedSlice.name)}</span>
                       <strong>{money(selectedSlice.total)}</strong>
                       <b>{percent(selectedSlice.share)}</b>
                       <small>de {cat ?? ofWhat[kind]}</small>
@@ -254,15 +273,15 @@ function Analysis() {
               <div className="analysis-details">
                 {cat && <h3>Subcategorías de {cat}</h3>}
                 <ul className="slice-list">
-                  {slices.map((s, i) => {
+                  {(showRest ? [...shown, ...rest] : shown).map((s, i) => {
                     const body = (
                       <>
-                        <span className={`slice-dot viz-${(i % COLORS) + 1}`} />
+                        <span className={`slice-dot ${tone(s.name)}`} />
                         <span className="slice-name">
                           <strong>{s.name}</strong>
                           <span className="slice-bar">
                             <span
-                              className={`viz-${(i % COLORS) + 1}`}
+                              className={tone(s.name)}
                               style={{ width: `${Math.max(2, s.share * 100)}%` }}
                             />
                           </span>
@@ -275,7 +294,7 @@ function Analysis() {
                       </>
                     );
                     return (
-                      <li key={s.name}>
+                      <li key={s.name} className={i >= shown.length ? "rest-row" : undefined}>
                         {cat ? (
                           <Link
                             to="/movimientos"
@@ -297,6 +316,26 @@ function Analysis() {
                       </li>
                     );
                   })}
+                  {others && (
+                    <li className="rest-toggle">
+                      <button
+                        type="button"
+                        aria-expanded={showRest}
+                        onPointerDown={(e) => e.preventDefault()}
+                        onClick={toggleRest}
+                      >
+                        <span className="slice-dot viz-rest" />
+                        <span className="slice-name">
+                          <strong>{showRest ? "Ver menos" : restLabel}</strong>
+                        </span>
+                        <span className="slice-figures">
+                          <strong>{money(others.total)}</strong>
+                          <span>{percent(others.share)}</span>
+                        </span>
+                        <ChevronDown size={18} className={showRest ? "turned" : ""} />
+                      </button>
+                    </li>
+                  )}
                 </ul>
               </div>
             </div>

@@ -107,6 +107,15 @@ const yearOfExamples = (): Movement[] => {
     row(22, "gasto", "Seguro del auto", "Seguros", "Auto", 110, ME);
     row(9, "gasto", "Plan de teléfono", "Telecomunicaciones", "Teléfono", 40, ME);
     row(6, "gasto", "Salida al cine", "Entretenimiento", "Cine", 24 * vary, ME);
+    // Gastos ocasionales, para que el año tenga tantas categorías como en la vida real.
+    if (m === 4) row(11, "gasto", "Impuesto federal", "Impuestos", "Federales", 320, ME);
+    if (m % 2 === 0)
+      row(4, "gasto", "Pago de tarjeta", "Deuda", "Tarjetas de crédito", 120, ME);
+    if (m % 3 === 1) row(7, "gasto", "Consulta médica", "Gastos Médicos", "Consultas", 60, ME);
+    if (m % 2 === 1) row(2, "gasto", "Peluquería", "Cuidado Personal", "Peluquería", 25, ME);
+    if (m === 5 || m === 12)
+      row(9, "gasto", "Regalo de cumpleaños", "Regalos y donaciones", "Familia", 70);
+    if (m === 8 || m === 9) row(5, "gasto", "Útiles escolares", "Dependientes", "Educación", 150);
   }
   return rows
     .filter((r) => r.date <= TODAY)

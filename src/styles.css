@@ -4127,3 +4127,31 @@ button.budget-head {
     font-size: 16px !important;
   }
 }
+
+/* Análisis con muchas categorías: resto agrupado y dona fija en computadora. */
+.viz-rest {
+  --viz: var(--viz-8);
+}
+.slice-list .rest-row a,
+.slice-list .rest-row button {
+  padding-left: 22px;
+}
+.slice-list .rest-toggle strong {
+  color: var(--muted-foreground);
+}
+.slice-list svg.turned {
+  transform: rotate(180deg);
+}
+@media (min-width: 901px) {
+  .analysis-grid {
+    align-items: start;
+  }
+  .donut-summary {
+    position: sticky;
+    top: 24px;
+  }
+  .slice-list a,
+  .slice-list button {
+    padding: 9px 6px;
+  }
+}

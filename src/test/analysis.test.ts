@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analysisMoney, breakdown, monthlyShare } from "@/components/personal/analysis";
+import { analysisMoney, breakdown, groupSlices, monthlyShare } from "@/components/personal/analysis";
 
 const row = (type: "gasto" | "ingreso", category: string, subcategory: string, amount: number) => ({
   type,
@@ -40,5 +40,22 @@ describe("análisis por categoría", () => {
   });
   it("no devuelve nada cuando no hay movimientos de ese tipo", () => {
     expect(breakdown(rows, "ahorro")).toEqual([]);
+  });
+});
+
+describe("agrupar porciones", () => {
+  const many = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ name: `C${i + 1}`, total: 10, share: 1 / n }));
+  it("muestra todas cuando son siete o menos", () => {
+    const g = groupSlices(many(7));
+    expect(g.shown).toHaveLength(7);
+    expect(g.others).toBeNull();
+  });
+  it("deja las seis principales y suma el resto en Otras", () => {
+    const g = groupSlices(many(10));
+    expect(g.shown.map((s) => s.name)).toEqual(["C1", "C2", "C3", "C4", "C5", "C6"]);
+    expect(g.rest).toHaveLength(4);
+    expect(g.others?.total).toBe(40);
+    expect(g.others?.share).toBeCloseTo(0.4);
   });
 });

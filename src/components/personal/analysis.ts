@@ -34,3 +34,21 @@ export function breakdown(rows: Row[], kind: Kind, category?: string): Slice[] {
     }))
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "es"));
 }
+
+/**
+ * Con muchas porciones, deja las principales y agrupa el resto en «Otras».
+ * No agrupa una sola porción: no ahorraría espacio.
+ */
+export function groupSlices(slices: Slice[], limit = 6) {
+  if (slices.length <= limit + 1) return { shown: slices, rest: [], others: null };
+  const rest = slices.slice(limit);
+  return {
+    shown: slices.slice(0, limit),
+    rest,
+    others: {
+      name: "Otras",
+      total: Math.round(rest.reduce((sum, s) => sum + s.total, 0) * 100) / 100,
+      share: rest.reduce((sum, s) => sum + s.share, 0),
+    },
+  };
+}
